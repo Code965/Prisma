@@ -24,7 +24,7 @@ import styles from './Impostazioni.module.css';
  * Account collegati (con l'app sviluppatore di ogni piattaforma) e archivio R2. Nelle
  * Impostazioni e nella configurazione guidata del primo avvio.
  */
-export function AccountsSection() {
+export function AccountsSection({ readOnly = false }: { readOnly?: boolean }) {
   const cleanup = useCleanupStorage();
   const { brand } = useBrand();
   const accounts = useSocialAccounts();
@@ -65,7 +65,7 @@ export function AccountsSection() {
                   </span>
                 )}
               </div>
-              {appKeyFor(row.platform) && apps.data && (
+              {!readOnly && appKeyFor(row.platform) && apps.data && (
                 <Button
                   variant="secondary"
                   size={32}
@@ -75,7 +75,7 @@ export function AccountsSection() {
                   {openApp === appKeyFor(row.platform) ? 'Chiudi' : 'App'}
                 </Button>
               )}
-              {row.action === 'configura' && (
+              {!readOnly && row.action === 'configura' && (
                 <Button
                   variant="secondary"
                   size={32}
@@ -86,7 +86,7 @@ export function AccountsSection() {
                   {blogOpen ? 'Chiudi' : row.account ? 'Modifica' : 'Configura'}
                 </Button>
               )}
-              {(row.action === 'collega' || row.action === 'ricollega') && (
+              {!readOnly && (row.action === 'collega' || row.action === 'ricollega') && (
                 <Button
                   variant="secondary"
                   size={32}
@@ -117,6 +117,7 @@ export function AccountsSection() {
             )}
           </Fragment>
         ))}
+        {readOnly && <p className={styles.sectionHint}>Gli account si collegano dal PC.</p>}
         {connect.isSuccess && (
           <p className={styles.sectionHint}>
             Completa l'autorizzazione nel browser, poi torna qui:{' '}
@@ -146,7 +147,7 @@ export function AccountsSection() {
           </p>
         ) : null}
       </section>
-      {apps.data && (
+      {!readOnly && apps.data && (
         <section aria-labelledby="h-r2" className={`${styles.section} ${styles.accounts}`}>
           <div className={styles.sectionHead}>
             <h2 id="h-r2" className={styles.sectionTitle}>

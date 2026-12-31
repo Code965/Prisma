@@ -7,6 +7,8 @@ import type {
   ConnectionSettingsView,
   CreateShortRequest,
   FilmcraftOpen,
+  MobilePairing,
+  MobileStatus,
   GenerateVideoRequest,
   ExportCarouselRequest,
   ExportCarouselResult,
@@ -82,6 +84,10 @@ const CHANNELS = {
   restartApp: 'app:restart',
   backgroundGet: 'background:get',
   backgroundSet: 'background:set',
+  mobileStatus: 'mobile:status',
+  mobileSet: 'mobile:set',
+  mobilePair: 'mobile:pair',
+  mobileRemove: 'mobile:remove',
 } as const;
 
 /**
@@ -103,6 +109,15 @@ const api = {
     set: (
       input: Partial<Pick<BackgroundSettings, 'keepRunning' | 'openAtLogin'>>,
     ): Promise<BackgroundSettings> => ipcRenderer.invoke(CHANNELS.backgroundSet, input),
+  },
+  /** Accesso dal telefono (app Android) attraverso Tailscale. */
+  mobile: {
+    status: (): Promise<MobileStatus> => ipcRenderer.invoke(CHANNELS.mobileStatus),
+    setEnabled: (enabled: boolean): Promise<MobileStatus> =>
+      ipcRenderer.invoke(CHANNELS.mobileSet, enabled),
+    startPairing: (): Promise<MobilePairing> => ipcRenderer.invoke(CHANNELS.mobilePair),
+    removeDevice: (id: string): Promise<MobileStatus> =>
+      ipcRenderer.invoke(CHANNELS.mobileRemove, id),
   },
   /** Riavvia Prisma (cambio tra dati sul computer e server remoto). */
   restart: (): Promise<void> => ipcRenderer.invoke(CHANNELS.restartApp),

@@ -1,0 +1,60 @@
+apply plugin: 'com.android.application'
+
+def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
+def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
+def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
+def junitVersion = rootProject.ext.junitVersion
+def androidxJunitVersion = rootProject.ext.androidxJunitVersion
+def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
+
+// Firma e versione arrivano da scripts/build-apk.mjs: nessun segreto nel repository.
+def signingFile = System.getenv('PRISMA_ANDROID_SIGNING')
+def signing = new Properties()
+if (signingFile) file(signingFile).withInputStream { signing.load(it) }
+
+android {
+    namespace = "io.github.code965.prisma"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "io.github.code965.prisma"
+        minSdkVersion rootProject.ext.minSdkVersion
+        versionCode ((System.getenv("PRISMA_VERSION_CODE") ?: "1") as Integer)
+        versionName (System.getenv("PRISMA_VERSION_NAME") ?: "0.0.0")
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    if (signingFile) {
+        signingConfigs {
+            prisma {
+                storeFile file(signing['storeFile'])
+                storePassword signing['password']
+                keyAlias signing['alias']
+                keyPassword signing['password']
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (signingFile) signingConfig signingConfigs.prisma
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+}
+
+apply from: 'capacitor.build.gradle'

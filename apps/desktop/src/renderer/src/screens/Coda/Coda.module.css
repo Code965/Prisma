@@ -256,3 +256,22 @@
   font-weight: 600;
   text-decoration: none;
 }
+
+@media (max-width: 760px) {
+  .cardText,
+  .logText {
+    flex-basis: 180px;
+  }
+
+  .actions {
+    flex-wrap: wrap;
+  }
+
+  .primaryButton,
+  .cancelButton,
+  .smallLink,
+  .retryButton,
+  .openButton {
+    height: 40px;
+  }
+}

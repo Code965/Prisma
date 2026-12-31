@@ -10,3 +10,6 @@ apps/server/prompts
 # Generati da apps/server (pnpm --filter @prisma-app/server embed)
 apps/server/src/db/migrations.generated.ts
 apps/server/src/llm/prompts.generated.ts
+
+# Progetto Android generato da Capacitor
+apps/mobile/android

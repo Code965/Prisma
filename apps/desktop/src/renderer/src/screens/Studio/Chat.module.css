@@ -176,3 +176,12 @@
   justify-content: center;
   cursor: pointer;
 }
+
+@media (max-width: 760px) {
+  .chat {
+    flex: none;
+    max-width: none;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+}

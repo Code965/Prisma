@@ -5,7 +5,9 @@ import {
   type Platform,
   slotMap,
 } from '@prisma-app/shared';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { useIsCompact } from '../../hooks/useIsCompact';
+import { AgendaList } from './AgendaList';
 import { useRecommendedSlots } from '../../hooks/useAnalytics';
 import { Link } from 'react-router-dom';
 import { Icon } from '../../components/icons/Icon';
@@ -46,6 +48,7 @@ import styles from './Calendario.module.css';
 import type { DragItem } from './drag';
 import { MonthGrid } from './MonthGrid';
 import { PlanningPanel } from './PlanningPanel';
+import { TouchPlanner } from './TouchPlanner';
 import { UnscheduledList } from './UnscheduledList';
 import { WeekGrid } from './WeekGrid';
 
@@ -63,6 +66,14 @@ export function CalendarioScreen() {
   const [anchor, setAnchor] = useState<DayKey>(() => zonedParts(new Date()).day);
   const [visible, setVisible] = useState<ReadonlySet<Platform>>(() => new Set(PLATFORMS));
   const [selectedId, setSelectedId] = useState<number | null>(null);
+
+  // Sul telefono non si trascina: si tocca un'uscita e si sceglie l'orario nel suo pannello.
+  const compact = useIsCompact();
+  const panel = useRef<HTMLElement>(null);
+  function select(contentId: number) {
+    setSelectedId(contentId);
+    if (compact) panel.current?.scrollIntoView({ behavior: 'smooth' });
+  }
 
   const weekStart = startOfWeek(anchor);
   const placed = placePublications(publications.data ?? [], visible);
@@ -223,7 +234,9 @@ export function CalendarioScreen() {
             tabIndex={0}
             className={styles.scroller}
           >
-            {view === 'week' ? (
+            {view === 'week' && compact ? (
+              <AgendaList weekStart={weekStart} placed={placed} now={now} onSelect={select} />
+            ) : view === 'week' ? (
               <WeekGrid
                 weekStart={weekStart}
                 hours={hours}
@@ -249,20 +262,43 @@ export function CalendarioScreen() {
             )}
           </div>
           <div className={styles.calendarFooter}>
-            Trascina un post per spostarlo, o una bozza approvata da «Da pianificare» per
-            programmarla. {slotsSourceNote(recommended.data)}
+            {compact
+              ? 'Tocca un post per spostarlo, o una bozza approvata in «Da pianificare» per programmarla.'
+              : 'Trascina un post per spostarlo, o una bozza approvata da «Da pianificare» per programmarla.'}{' '}
+            {slotsSourceNote(recommended.data)}
           </div>
         </section>
 
-        <aside className={styles.side}>
+        <aside ref={panel} className={styles.side}>
           <PlanningPanel
             content={selected}
             rows={rows}
             movesAvailable={moves.length}
             applying={rescheduleMany.isPending}
             onApplyRecommended={() => rescheduleMany.mutate(moves)}
+            planner={
+              compact
+                ? (row) => (
+                    <TouchPlanner
+                      row={row}
+                      slots={slots}
+                      now={now}
+                      busy={schedule.isPending || reschedule.isPending}
+                      onPlan={({ variant, publication }, scheduledAt) =>
+                        publication
+                          ? reschedule.mutate({ id: publication.id, scheduledAt })
+                          : schedule.mutate({
+                              variantId: variant.id,
+                              platform: variant.platform,
+                              scheduledAt,
+                            })
+                      }
+                    />
+                  )
+                : undefined
+            }
           />
-          <UnscheduledList items={unscheduled} onSelect={setSelectedId} />
+          <UnscheduledList items={unscheduled} touch={compact} onSelect={select} />
         </aside>
       </div>
     </main>

@@ -338,3 +338,11 @@
 .keyRow input {
   flex: 1 1 240px;
 }
+
+/* QR per collegare il telefono. */
+.qrRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}

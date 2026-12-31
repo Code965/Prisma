@@ -28,6 +28,26 @@ export interface NavSection {
   items: NavItem[];
 }
 
+/** Funzioni che l'app Android non ha ancora: dal telefono non si mostrano. */
+const DESKTOP_ONLY: readonly ScreenId[] = ['video', 'registra'];
+
+/** Barra in basso del telefono, con etichette brevi. */
+export const BOTTOM_NAV: NavItem[] = [
+  { id: 'dashboard', label: 'Oggi', path: '/', icon: 'dashboard' },
+  { id: 'idee', label: 'Idee', path: '/idee', icon: 'idee' },
+  { id: 'studio', label: 'Studio', path: '/studio', icon: 'studio' },
+  { id: 'calendario', label: 'Calendario', path: '/calendario', icon: 'calendario' },
+  { id: 'coda', label: 'Coda', path: '/coda', icon: 'coda' },
+];
+
+export function navSections(mobileApp: boolean): NavSection[] {
+  if (!mobileApp) return NAV_SECTIONS;
+  return NAV_SECTIONS.map((section) => ({
+    ...section,
+    items: section.items.filter((item) => !DESKTOP_ONLY.includes(item.id)),
+  }));
+}
+
 /** Voci e sezioni della sidebar, nello stesso ordine del mockup (V3Sidebar). */
 export const NAV_SECTIONS: NavSection[] = [
   {

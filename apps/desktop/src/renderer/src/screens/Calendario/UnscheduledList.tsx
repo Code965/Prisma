@@ -7,6 +7,8 @@ import { startDrag } from './drag';
 
 interface UnscheduledListProps {
   items: UnscheduledItem[];
+  /** Telefono: si tocca invece di trascinare. */
+  touch?: boolean;
   onSelect: (contentId: number) => void;
 }
 
@@ -14,7 +16,7 @@ interface UnscheduledListProps {
  * "Da pianificare" (V3Calendario). Si trascinano solo le bozze approvate: le altre vanno
  * prima approvate nello Studio, dove il clic le porta.
  */
-export function UnscheduledList({ items, onSelect }: UnscheduledListProps) {
+export function UnscheduledList({ items, touch = false, onSelect }: UnscheduledListProps) {
   const navigate = useNavigate();
   return (
     <section aria-labelledby="h-da" className={styles.sideSection}>
@@ -22,7 +24,9 @@ export function UnscheduledList({ items, onSelect }: UnscheduledListProps) {
         <h2 id="h-da" className={styles.sideTitle}>
           Da pianificare
         </h2>
-        <span className={styles.hint}>trascina nel calendario</span>
+        <span className={styles.hint}>
+          {touch ? 'tocca per programmare' : 'trascina nel calendario'}
+        </span>
       </div>
       {items.length === 0 && <p className={styles.hint}>Niente in attesa: tutto è pianificato.</p>}
       {items.map(({ variant, contentTitle, draggable }) => {
@@ -31,7 +35,7 @@ export function UnscheduledList({ items, onSelect }: UnscheduledListProps) {
           <button
             key={variant.id}
             type="button"
-            draggable={draggable}
+            draggable={draggable && !touch}
             className={styles.unscheduled}
             data-draggable={draggable || undefined}
             title={

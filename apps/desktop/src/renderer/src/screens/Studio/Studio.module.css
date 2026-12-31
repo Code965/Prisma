@@ -264,3 +264,29 @@
   color: var(--muted);
   cursor: default;
 }
+
+@media (max-width: 760px) {
+  .layout {
+    flex-direction: column;
+  }
+
+  .main {
+    flex: none;
+    width: 100%;
+  }
+
+  .tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+
+  .tab {
+    flex-shrink: 0;
+  }
+
+  .fields {
+    flex-basis: 100%;
+  }
+}

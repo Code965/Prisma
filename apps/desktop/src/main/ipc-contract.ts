@@ -68,6 +68,10 @@ export const IPC = {
   restartApp: 'app:restart',
   backgroundGet: 'background:get',
   backgroundSet: 'background:set',
+  mobileStatus: 'mobile:status',
+  mobileSet: 'mobile:set',
+  mobilePair: 'mobile:pair',
+  mobileRemove: 'mobile:remove',
 } as const;
 
 /** Evento dal main al renderer quando cambia lo stato degli aggiornamenti. */
@@ -87,6 +91,25 @@ export interface BackgroundSettings {
   available: boolean;
   /** L'avvio con Windows vale solo per l'app installata. */
   canOpenAtLogin: boolean;
+}
+
+/** Prisma sul telefono: varco su 127.0.0.1 esposto in https da Tailscale (`main/mobile`). */
+export interface MobileStatus {
+  /** Solo con i dati sul computer: con un server remoto il telefono usa quello. */
+  available: boolean;
+  enabled: boolean;
+  tailscale: 'assente' | 'spento' | 'pronto';
+  /** Indirizzo https raggiungibile dal telefono, null finché l'accesso non è attivo. */
+  address: string | null;
+  /** Pagina di Tailscale da aprire una volta per attivare l'https della rete. */
+  consentUrl: string | null;
+  problem: string | null;
+  devices: { id: string; name: string; createdAt: number; lastSeenAt: number | null }[];
+}
+export interface MobilePairing {
+  /** Testo del QR: indirizzo e codice monouso. */
+  link: string;
+  expiresAt: number;
 }
 
 /** Dove stanno i dati: dentro l'app (predefinito) o su un server Prisma separato. */
@@ -145,6 +168,9 @@ const EXTERNAL_PREFIXES = [
   'https://dash.cloudflare.com/',
   // Guide delle CLI per usare l'AI degli abbonamenti.
   ...Object.values(AI_CLI_INFO).map((cli) => cli.guideUrl),
+  // Accesso dal telefono: installazione e attivazione dell'https di Tailscale.
+  'https://login.tailscale.com/',
+  'https://tailscale.com/download',
   // Chiave gratuita per il B-roll (6d).
   'https://pixabay.com/api/docs/',
 ];

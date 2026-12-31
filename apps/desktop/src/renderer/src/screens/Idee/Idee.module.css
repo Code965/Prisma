@@ -300,3 +300,9 @@
 .metaLink:hover {
   color: var(--accent);
 }
+
+@media (max-width: 760px) {
+  .cardText {
+    flex-basis: 100%;
+  }
+}

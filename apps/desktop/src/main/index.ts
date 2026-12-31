@@ -26,6 +26,7 @@ import { createBrollLibrary } from './video/broll.js';
 import { runProcess } from './video/process.js';
 import { createRenderService } from './video/render.js';
 import { createTranscriptionService } from './video/transcription.js';
+import { createMobileService } from './mobile/service.js';
 import { createDictationService } from './video/dictation.js';
 import { createVideoService } from './video/video-service.js';
 
@@ -240,6 +241,13 @@ void app.whenReady().then(async () => {
     workRoot: join(userDataDir, 'video-lavoro'),
     run: runProcess,
   });
+  const started = core;
+  const mobile = createMobileService({
+    file: join(userDataDir, 'telefoni.json'),
+    request: started ? async (request) => (await started).request(request) : null,
+  });
+  void mobile.resume();
+  app.once('before-quit', () => mobile.stop());
   registerIpcHandlers(
     video,
     transcription,
@@ -250,6 +258,7 @@ void app.whenReady().then(async () => {
     broll,
     recording,
     dictation,
+    mobile,
   );
   const updates = registerUpdates();
 

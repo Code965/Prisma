@@ -619,3 +619,139 @@
   font-size: 13px;
   font-weight: 600;
 }
+
+/* --- Telefono: settimana in elenco e orari da toccare --------------------------------------- */
+
+.agendaDay {
+  display: flex;
+  gap: 10px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.agendaDay[data-past] {
+  opacity: 0.6;
+}
+
+.agendaDate {
+  width: 40px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.agendaItems {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+}
+
+.agendaItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 9px;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+
+.planner {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 12px;
+}
+
+.plannerInput {
+  height: 44px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  border-radius: 9px;
+  border: 1px solid var(--line2);
+  background: var(--bg);
+  color: var(--text);
+  color-scheme: light;
+  font: inherit;
+  font-size: 14px;
+}
+
+:global(.th-dark) .plannerInput {
+  color-scheme: dark;
+}
+
+.slotChip {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 99px;
+  border: 1px solid var(--line2);
+  background: transparent;
+  color: var(--text2);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.slotChip[data-on] {
+  border-color: var(--accent);
+  background: var(--accentSoft);
+  color: var(--text);
+}
+
+@media (max-width: 760px) {
+  .page {
+    padding: 16px 14px 24px;
+  }
+
+  .legend {
+    display: none;
+  }
+
+  .calendar,
+  .side {
+    flex: 1 1 100%;
+  }
+
+  .month {
+    min-width: 0;
+  }
+
+  .monthHeadCell {
+    padding: 8px 0;
+    text-align: center;
+    font-size: 11px;
+  }
+
+  .monthCell {
+    min-height: 74px;
+    padding: 3px;
+    gap: 2px;
+    overflow: hidden;
+  }
+
+  .monthPill {
+    padding: 1px 3px;
+  }
+
+  .monthPill .postTime,
+  .monthPillStatus {
+    display: none;
+  }
+
+  .monthIdeas {
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 0 3px;
+    font-size: 10px;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+}

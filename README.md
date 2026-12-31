@@ -65,6 +65,19 @@ Le uscite programmate partono mentre Prisma è attiva: chiudendo la finestra res
 notifica e continua a pubblicare. In **Impostazioni › In background** puoi farla avviare con Windows.
 Per pubblicare anche a PC spento c’è il server in Docker: [docs/server-docker.md](docs/server-docker.md).
 
+## Prisma sul telefono (Android)
+
+L’app Android è una seconda finestra sulla Prisma del PC: stesse idee, bozze, calendario e coda. Il
+lavoro lo fa il PC, che deve essere **acceso con Prisma aperta** (anche nell’area di notifica).
+
+1. Installa [Tailscale](https://tailscale.com/download) sul PC e sul telefono, con lo stesso account:
+   collega i due dispositivi senza esporre il PC su internet.
+2. Sul PC, in **Impostazioni › Telefono**, premi _Attiva l’accesso_ e poi _Collega un telefono_.
+3. Copia l’APK sul telefono, installalo e inquadra il QR. Da lì puoi anche scollegarlo in ogni momento.
+
+Per ora dal telefono non ci sono video, registrazione, dettatura ed export dei caroselli. Chiavi, AI e
+account si configurano solo dal PC. L’APK si costruisce dal codice (vedi _Sviluppo_).
+
 ## Aggiornamenti
 
 A ogni avvio Prisma controlla le release su GitHub. Se c’è una versione nuova la scarica in
@@ -96,6 +109,16 @@ pnpm.cmd --filter @prisma-app/desktop dev       # app desktop (il server è dent
 pnpm.cmd dev                                    # solo il server, per l’anteprima nel browser
 pnpm.cmd lint; pnpm.cmd typecheck; pnpm.cmd test
 ```
+
+L’app Android richiede anche Node ≥ 24, l’Android SDK (piattaforma 37) e un JDK 21:
+
+```powershell
+pnpm.cmd --filter @prisma-app/mobile apk
+```
+
+L’APK è in `apps/mobile/release/Prisma.apk`. La prima volta si crea la chiave di firma in
+`%USERPROFILE%\.prisma-android`, fuori dal repository: conservane una copia, perché senza la stessa chiave
+Android non accetta gli aggiornamenti.
 
 Copia `.env.example` in `.env` e compila le chiavi: i segreti stanno solo lì, mai nel repository.
 

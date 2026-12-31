@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router-dom';
-import { NAV_SECTIONS, type ScreenId } from '../../navigation';
+import { navSections, type ScreenId } from '../../navigation';
 import { useTheme } from '../../theme/theme';
+import { isMobileApp } from '../../services/mobile-app';
 import { Icon } from '../icons/Icon';
 import styles from './Sidebar.module.css';
 import { useSidebarCollapsed } from './useSidebarCollapsed';
@@ -15,13 +16,16 @@ interface SidebarProps {
   brand: SidebarBrand;
   /** Contatori accanto alle voci (es. idee in attesa, post in coda). */
   counts?: Partial<Record<ScreenId, number>>;
+  /** Menu a comparsa del telefono: sempre esteso, il pulsante lo chiude. */
+  onClose?: () => void;
 }
 
 /** Menu laterale comprimibile, fedele a V3Sidebar del mockup. */
-export function Sidebar({ brand, counts = {} }: SidebarProps) {
-  const [collapsed, toggleCollapsed] = useSidebarCollapsed();
+export function Sidebar({ brand, counts = {}, onClose }: SidebarProps) {
+  const [savedCollapsed, toggleCollapsed] = useSidebarCollapsed();
+  const collapsed = savedCollapsed && !onClose;
   const { theme, toggleTheme } = useTheme();
-  const toggleLabel = collapsed ? 'Espandi menu' : 'Comprimi menu';
+  const toggleLabel = onClose ? 'Chiudi menu' : collapsed ? 'Espandi menu' : 'Comprimi menu';
   const themeLabel = theme === 'dark' ? 'Tema chiaro' : 'Tema scuro';
 
   return (
@@ -46,7 +50,7 @@ export function Sidebar({ brand, counts = {} }: SidebarProps) {
         <button
           type="button"
           className={styles.toggle}
-          onClick={toggleCollapsed}
+          onClick={onClose ?? toggleCollapsed}
           aria-expanded={!collapsed}
           aria-label={toggleLabel}
           title={toggleLabel}
@@ -69,7 +73,7 @@ export function Sidebar({ brand, counts = {} }: SidebarProps) {
         </button>
       </div>
 
-      {NAV_SECTIONS.map((section) => (
+      {navSections(isMobileApp()).map((section) => (
         <div key={section.label} className={styles.section}>
           <span className={`${styles.sectionLabel} mono`}>{section.label}</span>
           {section.items.map((item) => {
