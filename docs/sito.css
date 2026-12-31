@@ -1,0 +1,39 @@
+/* Home e privacy: stessi colori delle pagine di ritorno del login. */
+@import './oauth/oauth.css';
+
+body {
+  display: block;
+  padding: 32px 16px;
+}
+
+main {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+h1 {
+  font-size: 28px;
+}
+
+h2 {
+  margin: 28px 0 8px;
+  font-size: 18px;
+}
+
+li {
+  margin-bottom: 8px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+ul {
+  padding-left: 20px;
+}
+
+strong {
+  color: var(--text);
+}
+
+a {
+  overflow-wrap: anywhere;
+}
