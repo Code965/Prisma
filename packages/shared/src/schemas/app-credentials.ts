@@ -17,6 +17,12 @@ const optionalSecret = z.string().trim().max(2000).optional();
 export const OAuthAppInputSchema = z.object({
   clientId: text(500),
   clientSecret: optionalSecret,
+  /** Solo Instagram: ID della configurazione di Facebook Login for Business; assente = tieni quello salvato. */
+  configId: z
+    .string()
+    .trim()
+    .regex(/^\d{5,30}$/, 'Il Configuration ID è composto solo da cifre')
+    .optional(),
 });
 export type OAuthAppInput = z.infer<typeof OAuthAppInputSchema>;
 
@@ -55,6 +61,8 @@ export const AppCredentialViewSchema = z.object({
   /** Identificativo pubblico (client id, app id, client key; per R2 l'access key id). */
   publicId: z.string().nullable(),
   hasSecret: z.boolean(),
+  /** Solo Instagram: Configuration ID (pubblico, come l'App ID). */
+  configId: z.string().nullable().default(null),
   /** Indirizzo di ritorno da registrare nell'app della piattaforma (null per R2). */
   redirectUri: z.string().nullable(),
   /** Solo R2. */

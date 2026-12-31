@@ -1,26 +1,29 @@
 /**
- * Client HTTP per la «Instagram API with Instagram Login» (account professionali Business o Creator,
- * senza pagina Facebook). Riferimenti verificati (developers.facebook.com, novembre 2026):
- * - Login: /docs/instagram-platform/instagram-api-with-instagram-login/business-login
- * - Token: /docs/instagram-platform/reference/access_token, /reference/refresh_access_token
+ * Client HTTP per la «Instagram API with Unified Login» (account professionali Business o Creator,
+ * senza pagina Facebook). Riferimenti verificati (developers.facebook.com, dicembre 2026):
+ * - Login, codice e account: /documentation/instagram-platform/instagram-api-with-unified-login
+ *   (get-started, authentication)
  * - Pubblicazione: /docs/instagram-platform/content-publishing (container, media_publish, status_code)
- * Le chiamate passano `access_token` come parametro, come negli esempi della documentazione.
+ * - Statistiche: /docs/instagram-platform/reference/instagram-media/insights
+ * Il token è di un utente di sistema del portfolio business: `/me` è quell'utente, non l'account
+ * Instagram, che si legge da `/me/assigned_instagram_accounts`.
  */
 
-export const INSTAGRAM_AUTHORIZE_URL = 'https://www.instagram.com/oauth/authorize';
-export const INSTAGRAM_TOKEN_URL = 'https://api.instagram.com/oauth/access_token';
-export const INSTAGRAM_GRAPH_URL = 'https://graph.instagram.com';
+export const INSTAGRAM_AUTHORIZE_URL = 'https://www.facebook.com/dialog/oauth';
+export const INSTAGRAM_GRAPH_URL = 'https://graph.facebook.com';
 
 /**
- * Profilo di base, pubblicazione e statistiche (i nomi `business_*` senza prefisso sono
- * deprecati). `instagram_business_manage_insights` dalla fase 4: chi aveva già collegato
- * l'account deve ricollegarlo.
+ * Permessi che servono a Prisma. Non si chiedono nell'indirizzo del login: li stabilisce la
+ * configurazione creata su Meta (`config_id`).
  */
 export const INSTAGRAM_SCOPES = [
-  'instagram_business_basic',
-  'instagram_business_content_publish',
-  'instagram_business_manage_insights',
+  'instagram_basic',
+  'instagram_content_publish',
+  'instagram_manage_insights',
 ] as const;
+
+/** Prefisso dei permessi del vecchio accesso («Instagram Login»), i cui token qui non valgono. */
+export const LEGACY_SCOPE_PREFIX = 'instagram_business_';
 
 /**
  * Metriche dei post (FEED e REELS) in v27: `impressions` è deprecata per i media dopo il
@@ -44,12 +47,15 @@ export function insightValue(entry: unknown): number | null {
 
 export type FetchFn = typeof fetch;
 
+const MAX_ACCOUNT_PAGES = 10;
+
 /** Stato di un container di pubblicazione (`status_code`). */
 export type ContainerStatus = 'EXPIRED' | 'ERROR' | 'FINISHED' | 'IN_PROGRESS' | 'PUBLISHED';
 
 export interface InstagramToken {
   accessToken: string;
-  expiresInSeconds: number;
+  /** null = non scade (durata scelta nella configurazione su Meta). */
+  expiresInSeconds: number | null;
 }
 
 export interface InstagramProfile {
@@ -108,21 +114,24 @@ function unwrap(json: unknown): Record<string, unknown> {
 
 export function authorizationUrl(params: {
   clientId: string;
+  configId: string;
   redirectUri: string;
   state: string;
 }): string {
   const url = new URL(INSTAGRAM_AUTHORIZE_URL);
   url.searchParams.set('client_id', params.clientId);
+  url.searchParams.set('config_id', params.configId);
   url.searchParams.set('redirect_uri', params.redirectUri);
   url.searchParams.set('response_type', 'code');
-  url.searchParams.set('scope', INSTAGRAM_SCOPES.join(','));
+  // Le configurazioni con token dell'utente di sistema ammettono solo il codice.
+  url.searchParams.set('override_default_response_type', 'true');
   url.searchParams.set('state', params.state);
   return url.toString();
 }
 
-/** Il codice nella callback può finire con `#_`, che non ne fa parte. */
+/** Il codice nella callback può finire con `#_` o `#_=_`, che non ne fanno parte. */
 export function cleanAuthorizationCode(code: string): string {
-  return code.replace(/#_$/, '');
+  return code.replace(/#_(=_)?$/, '');
 }
 
 export function createInstagramClient(options: { apiVersion: string; fetch?: FetchFn }) {
@@ -160,67 +169,51 @@ export function createInstagramClient(options: { apiVersion: string; fetch?: Fet
   }
 
   return {
-    /** Codice di autorizzazione → token di breve durata (1 ora). */
+    /**
+     * Codice di autorizzazione → token dell'utente di sistema. `redirect_uri` è richiesto dalla
+     * guida generale del login di Facebook (quella di Unified Login non lo cita).
+     */
     async exchangeCode(params: {
       code: string;
       clientId: string;
       clientSecret: string;
       redirectUri: string;
-    }): Promise<{ accessToken: string; userId: string }> {
-      const json = unwrap(
-        await send(INSTAGRAM_TOKEN_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: new URLSearchParams({
-            client_id: params.clientId,
-            client_secret: params.clientSecret,
-            grant_type: 'authorization_code',
-            redirect_uri: params.redirectUri,
-            code: cleanAuthorizationCode(params.code),
+    }): Promise<InstagramToken> {
+      const url = new URL(`${graph}/oauth/access_token`);
+      url.searchParams.set('client_id', params.clientId);
+      url.searchParams.set('client_secret', params.clientSecret);
+      url.searchParams.set('redirect_uri', params.redirectUri);
+      url.searchParams.set('code', cleanAuthorizationCode(params.code));
+      const json = await send(url.toString());
+      const expiresIn = Number(json.expires_in ?? 0);
+      return {
+        accessToken: requireString(json, 'access_token', 'token'),
+        expiresInSeconds: expiresIn > 0 ? expiresIn : null,
+      };
+    },
+
+    /** Account Instagram che l'utente ha condiviso con l'app durante il login. */
+    async listAccounts(accessToken: string): Promise<InstagramProfile[]> {
+      const accounts: InstagramProfile[] = [];
+      let after: string | null = null;
+      for (let page = 0; page < MAX_ACCOUNT_PAGES; page++) {
+        const json = await send(
+          withToken(`${graph}/me/assigned_instagram_accounts`, accessToken, {
+            fields: 'id,username',
+            ...(after ? { after } : {}),
           }),
-        }),
-      );
-      return {
-        accessToken: requireString(json, 'access_token', 'token'),
-        userId: requireString(json, 'user_id', 'id utente'),
-      };
-    },
-
-    /** Token di breve durata → token di 60 giorni (solo lato server: usa il segreto dell'app). */
-    async exchangeLongLived(shortToken: string, clientSecret: string): Promise<InstagramToken> {
-      const json = await send(
-        withToken(`${INSTAGRAM_GRAPH_URL}/access_token`, shortToken, {
-          grant_type: 'ig_exchange_token',
-          client_secret: clientSecret,
-        }),
-      );
-      return {
-        accessToken: requireString(json, 'access_token', 'token'),
-        expiresInSeconds: Number(json.expires_in ?? 0),
-      };
-    },
-
-    /** Rinnovo: il token deve avere almeno 24 ore e non essere scaduto; vale altri 60 giorni. */
-    async refreshToken(longToken: string): Promise<InstagramToken> {
-      const json = await send(
-        withToken(`${INSTAGRAM_GRAPH_URL}/refresh_access_token`, longToken, {
-          grant_type: 'ig_refresh_token',
-        }),
-      );
-      return {
-        accessToken: requireString(json, 'access_token', 'token'),
-        expiresInSeconds: Number(json.expires_in ?? 0),
-      };
-    },
-
-    async getProfile(accessToken: string): Promise<InstagramProfile> {
-      const json = unwrap(
-        await send(withToken(`${graph}/me`, accessToken, { fields: 'user_id,username' })),
-      );
-      return {
-        userId: requireString(json, 'user_id', 'id dell’account'),
-        username: requireString(json, 'username', 'nome utente'),
-      };
+        );
+        for (const item of (json.data as Array<Record<string, unknown>> | undefined) ?? []) {
+          accounts.push({
+            userId: requireString(item, 'id', 'id dell’account'),
+            username: requireString(item, 'username', 'nome utente'),
+          });
+        }
+        const paging = json.paging as { next?: unknown; cursors?: { after?: string } } | undefined;
+        after = paging?.next ? (paging.cursors?.after ?? null) : null;
+        if (!after) break;
+      }
+      return accounts;
     },
 
     /**

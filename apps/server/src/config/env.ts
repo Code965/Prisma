@@ -36,11 +36,13 @@ const EnvSchema = z.object({
     .string()
     .regex(/^\d{6}$/, 'Formato YYYYMM')
     .default('202611'),
-  // Instagram (Business Login for Instagram): senza app id/segreto il collegamento risponde 503.
+  // Instagram (Unified Login): App ID e segreto dell'app Meta e Configuration ID; se ne manca uno il
+  // collegamento risponde 503.
   INSTAGRAM_APP_ID: z.string().optional(),
   INSTAGRAM_APP_SECRET: z.string().optional(),
+  INSTAGRAM_CONFIG_ID: z.string().optional(),
   INSTAGRAM_REDIRECT_URI: z.url().default('http://localhost:4000/oauth/instagram/callback'),
-  /** Versione della Graph API di graph.instagram.com. */
+  /** Versione della Graph API di graph.facebook.com. */
   INSTAGRAM_API_VERSION: z
     .string()
     .regex(/^v\d+\.\d+$/, 'Formato vNN.N')

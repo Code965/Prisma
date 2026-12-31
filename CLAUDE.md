@@ -835,18 +835,29 @@ pnpm --filter @prisma-app/server db:import-mysql  # una volta: dati dal vecchio 
 
 ### Instagram (`src/publishers/instagram/`, `modules/oauth/instagram-service.ts`)
 
-Verificato sulla documentazione ufficiale (developers.facebook.com/docs/instagram-platform, novembre 2026):
+Verificato sulla documentazione ufficiale (developers.facebook.com, 31 dicembre 2026):
 
-- **API**: «Instagram API with Instagram Login» su `graph.instagram.com` (`INSTAGRAM_API_VERSION`, default `v27.0`).
-  Serve un account professionale (Business o Creator), nessuna pagina Facebook. Scope
-  `instagram_business_basic,instagram_business_content_publish`. Con un'app che pubblica solo sul proprio account
-  basta lo Standard Access (niente App Review); l'account deve avere un ruolo sull'app.
-- **OAuth**: `https://www.instagram.com/oauth/authorize` con `state` firmato; il codice vale 1 ora e può finire con
-  `#_` (si toglie); `POST https://api.instagram.com/oauth/access_token` → token di 1 ora →
-  `GET /access_token?grant_type=ig_exchange_token` → token di 60 giorni; profilo da `GET /me?fields=user_id,username`
-  (`user_id` è l'id da usare per pubblicare). Le risposte possono essere dentro `data: [...]`.
-- **Rinnovo**: `GET /refresh_access_token?grant_type=ig_refresh_token` per i token che scadono entro 20 giorni e
-  hanno almeno 24 ore (`refreshExpiring`, all'avvio e ogni 6 ore); un errore resta in `last_error`.
+- **API**: «Instagram API with Unified Login» su `graph.facebook.com` (`INSTAGRAM_API_VERSION`, default `v27.0`). Il
+  vecchio «Instagram Login» (`graph.instagram.com`) non è disponibile per le app nuove (avviso nella dashboard di
+  Meta) e il suo indirizzo risponde «Invalid platform app» all'App ID di Meta. Serve un account professionale in un
+  portfolio business; nessuna Pagina Facebook. Con un'app usata solo da chi ha un ruolo basta lo Standard Access.
+- **App**: App ID e App Secret di Meta più il **Configuration ID** (`configId` nelle credenziali salvate,
+  `INSTAGRAM_CONFIG_ID` nel `.env`). La configurazione deve essere «Compatibile con Instagram Login» e decide permessi e
+  durata del token: `instagram_basic`, `instagram_content_publish`, `instagram_manage_insights`. Le credenziali salvate
+  senza Configuration ID risultano «Manca il Configuration ID» e «Collega» resta spento.
+- **OAuth**: `https://www.facebook.com/dialog/oauth` con `client_id`, `config_id`, `redirect_uri`, `response_type=code`,
+  `override_default_response_type=true` e `state` firmato, senza scope; codice → token con
+  `GET /oauth/access_token` (`redirect_uri` è chiesto dalla guida generale di Facebook, non citato da quella di Unified
+  Login). Il token è di un **utente di sistema**: di norma non scade e non c'è rinnovo; con `expires_in` si salva la
+  scadenza e alla fine si ricollega. `/me` è l'utente di sistema: gli account sono in
+  `GET /me/assigned_instagram_accounts?fields=id,username`.
+- **Più account**: la callback mostra una pagina per scegliere (`OAuthAccountChoice`), il login resta in memoria sul
+  server legato allo `state` per 10 minuti e il token non arriva mai alla pagina. Nessun account → messaggio chiaro.
+- **Account del vecchio accesso** (scope `instagram_business_*`): all'avvio `disconnectLegacy` li mette `scollegato` con
+  l'invito a ricollegare. Ricollegando lo stesso nome utente la riga si riusa con l'id nuovo, così coda e storico restano.
+- **Provato con l'account vero** (31 dicembre 2026): login e collegamento, con `state` e `redirect_uri` nello scambio.
+  Da provare: primo post, statistiche, metriche dei post pubblicati con il vecchio accesso. La doc di Facebook Login for Business chiede che il portfolio dell'app sia separato da quello
+  del cliente e non dice cosa succede quando coincidono.
 - **Pubblicazione**: controllo della quota (`content_publishing_limit`: la doc dice sia 50 sia 100 post in 24 ore,
   si usa il valore restituito); una slide → container con `image_url` e `caption`; più slide → container con
   `is_carousel_item=true`, poi `media_type=CAROUSEL` con `children` e la didascalia; attesa di `status_code`
@@ -1082,7 +1093,7 @@ restano null, mai zero.
 - **Adapter**: `metrics?: { post(externalId, account), account(account, fromDay, toDay) }` al posto del vecchio
   `fetchMetrics`. `MetricsNotReadyError` = dati non ancora disponibili (si riprova senza contarlo come errore);
   `resolved` aggiorna la pubblicazione.
-  - **Instagram** (scope in più `instagram_business_manage_insights`): `GET /{media}/insights` con
+  - **Instagram** (permesso in più `instagram_manage_insights`): `GET /{media}/insights` con
     `reach,views,likes,comments,shares,saved` (`impressions` deprecata per i media dopo il 2 luglio 2024; se
     `views` viene rifiutata si riprova senza); account: `reach` giornaliera (`period=day&metric_type=time_series`,
     `end_time` = mezzanotte che chiude il giorno: il giorno si ricava togliendo 12 ore) e `followers_count` del
@@ -1398,8 +1409,7 @@ part=snippet,statistics,contentDetails`. Costo 1 unità ciascuna: un aggiornamen
     stimano dalla durata (≤ 3 minuti, senza le misure del video).
   - **Instagram Business Discovery**: la pagina di riferimento dice «Available for the Instagram API with Facebook
     Login» (permessi `instagram_basic`, `instagram_manage_insights`, `pages_read_engagement`, Pagina Facebook
-    collegata). Prisma usa l'«Instagram API with Instagram Login»: il login non si cambia, Instagram si inserisce a
-    mano come LinkedIn e TikTok.
+    collegata). Prisma usa Unified Login, senza Pagina: Instagram si inserisce a mano come LinkedIn e TikTok.
   - **LinkedIn e TikTok**: nessuna API per i post di altri profili con i permessi in uso; niente scraping.
 - **Dati** (`packages/shared/src/schemas/competitors.ts`, migrazione `0003_competitors`): `competitors` (per brand, al
   massimo 10, piattaforma + handle unici; id del canale, playlist dei caricamenti, follower, ultima lettura ed errore),
@@ -1526,7 +1536,7 @@ intero con le metriche raccolte.
 - [x] 2c. Editor carosello: miniature, anteprima, campi, generazione e chat sulle slide
 - [x] 2d. Export PNG/PDF con Electron offscreen, asset collegati alla variant
 - [x] 2e. Storage R2 (upload firmato) e caroselli PDF su LinkedIn (da provare con un bucket R2 vero e l'app LinkedIn)
-- [x] 2f. Adapter Instagram (verifica docs, OAuth, immagine e carosello, rinnovo del token; export in JPEG)
+- [x] 2f. Adapter Instagram (verifica docs, OAuth, immagine e carosello; export in JPEG; Unified Login dal 31 dicembre 2026)
 
 Fase 2 completata. Da provare con le credenziali reali: bucket R2 (chiavi e indirizzo pubblico), app Instagram
 (account professionale, OAuth e primo post), caroselli PDF su LinkedIn.

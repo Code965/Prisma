@@ -7,6 +7,8 @@ export interface AppGuide {
   portalUrl: string;
   idLabel: string;
   secretLabel: string;
+  /** Solo Instagram: etichetta del Configuration ID. */
+  configLabel?: string;
   steps: readonly string[];
   /** Se l'indirizzo di ritorno va registrato nell'app della piattaforma. */
   registerRedirect: boolean;
@@ -29,14 +31,17 @@ export const APP_GUIDES: Record<AppCredentialKey, AppGuide> = {
   instagram: {
     label: 'Instagram',
     portalUrl: 'https://developers.facebook.com/apps',
-    idLabel: 'Instagram App ID',
-    secretLabel: 'Instagram App Secret',
+    idLabel: 'App ID di Meta',
+    secretLabel: 'App Secret di Meta',
+    configLabel: 'Configuration ID',
     registerRedirect: true,
     steps: [
-      'Crea un’app di tipo «Business» e aggiungi il prodotto «Instagram».',
-      'In «API setup with Instagram login» aggiungi il tuo account professionale (Business o Creator) con un ruolo sull’app.',
-      'In «Business login settings» aggiungi l’indirizzo qui sotto agli «OAuth redirect URIs».',
-      'Copia Instagram App ID e Instagram App Secret.',
+      'Crea un’app collegata a un portfolio business e aggiungi il caso d’uso per gestire messaggi e contenuti su Instagram («Manage messaging & content on Instagram»).',
+      'In «Personalizza» apri «API setup with Unified login» (accesso unificato) e crea o seleziona una configurazione «Compatibile con Instagram Login».',
+      'Tra le autorizzazioni servono instagram_basic e instagram_content_publish; aggiungi instagram_manage_insights per le statistiche.',
+      'Salva l’indirizzo qui sotto come «URL di reindirizzamento».',
+      'Copia l’ID della configurazione. App ID e App Secret (chiave segreta) sono in «Impostazioni app › Di base».',
+      'L’account Instagram dev’essere professionale (Business o Creator) e appartenere al portfolio che scegli nel login. La Pagina Facebook non serve.',
     ],
   },
   youtube: {
@@ -92,12 +97,25 @@ export function appKeyFor(platform: Platform): AppCredentialKey | null {
 }
 
 export function isAppConfigured(view: AppCredentialView | undefined): boolean {
-  return Boolean(view && view.source !== 'nessuna' && view.publicId && view.hasSecret);
+  return Boolean(
+    view &&
+    view.source !== 'nessuna' &&
+    view.publicId &&
+    view.hasSecret &&
+    !isConfigIdMissing(view),
+  );
+}
+
+/** Instagram: le credenziali salvate prima di Unified Login non hanno il Configuration ID. */
+function isConfigIdMissing(view: AppCredentialView): boolean {
+  return APP_GUIDES[view.key].configLabel !== undefined && !view.configId;
 }
 
 /** Riga di stato dell'app o dell'archivio. */
 export function appStatusLabel(view: AppCredentialView | undefined): string {
   if (!view || view.source === 'nessuna') return 'App non configurata';
   const where = view.source === 'env' ? ' (dal file .env)' : '';
-  return view.hasSecret ? `App configurata${where}` : `Manca il segreto${where}`;
+  if (!view.hasSecret) return `Manca il segreto${where}`;
+  if (isConfigIdMissing(view)) return `Manca il Configuration ID${where}`;
+  return `App configurata${where}`;
 }

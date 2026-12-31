@@ -16,6 +16,8 @@ import { BusinessRuleError, NotConfiguredError } from '../../http/error-handler.
 export interface OAuthAppCredentials {
   clientId: string;
   clientSecret: string;
+  /** Solo Instagram; manca nelle credenziali salvate prima di Unified Login. */
+  configId?: string;
 }
 
 export interface R2Credentials {
@@ -64,6 +66,8 @@ export function applySavedCredentials(env: Env, saved: SavedCredentials): Env {
   if (saved.instagram) {
     next.INSTAGRAM_APP_ID = saved.instagram.clientId;
     next.INSTAGRAM_APP_SECRET = saved.instagram.clientSecret;
+    // Anche se manca: un Configuration ID del .env apparterrebbe a un'altra app.
+    next.INSTAGRAM_CONFIG_ID = saved.instagram.configId;
   }
   if (saved.youtube) {
     next.YOUTUBE_CLIENT_ID = saved.youtube.clientId;
@@ -88,14 +92,21 @@ export function applySavedCredentials(env: Env, saved: SavedCredentials): Env {
 function envView(
   env: Env,
   key: AppCredentialKey,
-): Pick<AppCredentialView, 'publicId' | 'hasSecret' | 'r2'> | null {
-  const pair = (id?: string, secret?: string) =>
-    id?.trim() ? { publicId: id.trim(), hasSecret: Boolean(secret?.trim()), r2: null } : null;
+): Pick<AppCredentialView, 'publicId' | 'hasSecret' | 'configId' | 'r2'> | null {
+  const pair = (id?: string, secret?: string, configId?: string) =>
+    id?.trim()
+      ? {
+          publicId: id.trim(),
+          hasSecret: Boolean(secret?.trim()),
+          configId: configId?.trim() || null,
+          r2: null,
+        }
+      : null;
   switch (key) {
     case 'linkedin':
       return pair(env.LINKEDIN_CLIENT_ID, env.LINKEDIN_CLIENT_SECRET);
     case 'instagram':
-      return pair(env.INSTAGRAM_APP_ID, env.INSTAGRAM_APP_SECRET);
+      return pair(env.INSTAGRAM_APP_ID, env.INSTAGRAM_APP_SECRET, env.INSTAGRAM_CONFIG_ID);
     case 'youtube':
       return pair(env.YOUTUBE_CLIENT_ID, env.YOUTUBE_CLIENT_SECRET);
     case 'tiktok':
@@ -105,6 +116,7 @@ function envView(
         ? {
             publicId: env.R2_ACCESS_KEY_ID,
             hasSecret: Boolean(env.R2_SECRET_ACCESS_KEY),
+            configId: null,
             r2: {
               accountId: env.R2_ACCOUNT_ID,
               bucket: env.R2_BUCKET,
@@ -160,6 +172,7 @@ export function createAppCredentialsService(deps: {
         source: 'impostazioni',
         publicId: key === 'r2' ? (data.accessKeyId ?? null) : (data.clientId ?? null),
         hasSecret: Boolean(key === 'r2' ? data.secretAccessKey : data.clientSecret),
+        configId: data.configId ?? null,
         redirectUri,
         r2:
           key === 'r2'
@@ -181,6 +194,7 @@ export function createAppCredentialsService(deps: {
           source: 'nessuna',
           publicId: null,
           hasSecret: false,
+          configId: null,
           redirectUri,
           r2: null,
           updatedAt: null,
@@ -215,7 +229,14 @@ export function createAppCredentialsService(deps: {
         const kept = previous?.clientId === input.clientId ? previous.clientSecret : undefined;
         const clientSecret = input.clientSecret || kept;
         if (!clientSecret) throw new BusinessRuleError('Inserisci il segreto dell’app');
-        await write(key, { clientId: input.clientId, clientSecret });
+        if (key === 'instagram') {
+          const keptConfig = previous?.clientId === input.clientId ? previous.configId : undefined;
+          const configId = input.configId || keptConfig;
+          if (!configId) throw new BusinessRuleError('Inserisci il Configuration ID di Instagram');
+          await write(key, { clientId: input.clientId, clientSecret, configId });
+        } else {
+          await write(key, { clientId: input.clientId, clientSecret });
+        }
       }
       config.onChanged?.();
       return view(key);

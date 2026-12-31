@@ -158,7 +158,7 @@ export interface ApiResponse {
  */
 const EXTERNAL_PREFIXES = [
   'https://www.linkedin.com/oauth/',
-  'https://www.instagram.com/oauth/authorize?',
+  'https://www.facebook.com/dialog/oauth?',
   'https://accounts.google.com/o/oauth2/v2/auth?',
   'https://www.tiktok.com/v2/auth/authorize/?',
   'https://www.linkedin.com/developers/apps',

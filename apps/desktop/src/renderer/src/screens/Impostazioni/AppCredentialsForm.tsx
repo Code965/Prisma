@@ -21,6 +21,7 @@ export function AppCredentialsForm({ view, onDone }: AppCredentialsFormProps) {
   const remove = useRemoveAppCredentials();
   const [publicId, setPublicId] = useState(view.publicId ?? '');
   const [secret, setSecret] = useState('');
+  const [configId, setConfigId] = useState(view.configId ?? '');
   const [accountId, setAccountId] = useState(view.r2?.accountId ?? '');
   const [bucket, setBucket] = useState(view.r2?.bucket ?? '');
   const [publicBaseUrl, setPublicBaseUrl] = useState(view.r2?.publicBaseUrl ?? '');
@@ -37,10 +38,15 @@ export function AppCredentialsForm({ view, onDone }: AppCredentialsFormProps) {
         ...(secret.trim() ? { secretAccessKey: secret } : {}),
         ...(publicBaseUrl.trim() ? { publicBaseUrl } : {}),
       }
-    : { clientId: publicId, ...(secret.trim() ? { clientSecret: secret } : {}) };
+    : {
+        clientId: publicId,
+        ...(secret.trim() ? { clientSecret: secret } : {}),
+        ...(guide.configLabel ? { configId } : {}),
+      };
   const complete =
     publicId.trim() !== '' &&
     (secret.trim() !== '' || secretKept) &&
+    (!guide.configLabel || configId.trim() !== '') &&
     (!isR2 || (accountId.trim() !== '' && bucket.trim() !== ''));
 
   return (
@@ -102,6 +108,14 @@ export function AppCredentialsForm({ view, onDone }: AppCredentialsFormProps) {
           secret
           placeholder={secretKept ? 'Salvato: lascia vuoto per tenerlo' : ''}
         />
+        {guide.configLabel && (
+          <Field
+            id={`${view.key}-config`}
+            label={guide.configLabel}
+            value={configId}
+            onChange={setConfigId}
+          />
+        )}
         {isR2 && (
           <Field
             id="r2-public"
