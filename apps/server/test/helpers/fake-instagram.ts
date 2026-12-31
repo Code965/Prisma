@@ -46,37 +46,27 @@ export class FakeInstagram {
   static happyPath(): FakeInstagram {
     const fake = new FakeInstagram();
     return fake
-      .on('POST https://api.instagram.com/oauth/access_token', () =>
-        Response.json({
-          data: [
-            { access_token: 'breve-1', user_id: '1789', permissions: 'instagram_business_basic' },
-          ],
-        }),
+      .on('GET https://graph.facebook.com/v27.0/oauth/access_token', () =>
+        Response.json({ access_token: 'sistema-1', token_type: 'bearer' }),
       )
-      .on('GET https://graph.instagram.com/access_token', () =>
-        Response.json({ access_token: 'lungo-1', token_type: 'bearer', expires_in: 5_184_000 }),
+      .on('GET https://graph.facebook.com/v27.0/me/assigned_instagram_accounts', () =>
+        Response.json({ data: [{ id: '1789', username: 'marta.dev' }] }),
       )
-      .on('GET https://graph.instagram.com/refresh_access_token', () =>
-        Response.json({ access_token: 'rinnovato-1', token_type: 'bearer', expires_in: 5_184_000 }),
-      )
-      .on('GET https://graph.instagram.com/v27.0/me', () =>
-        Response.json({ data: [{ user_id: '1789', username: 'marta.dev' }] }),
-      )
-      .on('GET https://graph.instagram.com/v27.0/1789/content_publishing_limit', () =>
+      .on('GET https://graph.facebook.com/v27.0/1789/content_publishing_limit', () =>
         Response.json({
           data: [{ quota_usage: 2, config: { quota_total: 50, quota_duration: 86400 } }],
         }),
       )
-      .on('POST https://graph.instagram.com/v27.0/1789/media_publish', () =>
+      .on('POST https://graph.facebook.com/v27.0/1789/media_publish', () =>
         Response.json({ id: 'm-100' }),
       )
-      .on('POST https://graph.instagram.com/v27.0/1789/media', () =>
+      .on('POST https://graph.facebook.com/v27.0/1789/media', () =>
         Response.json({ id: `c${++fake.containers}` }),
       )
-      .on('GET https://graph.instagram.com/v27.0/m-100', () =>
+      .on('GET https://graph.facebook.com/v27.0/m-100', () =>
         Response.json({ permalink: 'https://www.instagram.com/p/ABC/' }),
       )
-      .on('GET https://graph.instagram.com/v27.0/c*', () =>
+      .on('GET https://graph.facebook.com/v27.0/c*', () =>
         Response.json({ status_code: 'FINISHED' }),
       );
   }

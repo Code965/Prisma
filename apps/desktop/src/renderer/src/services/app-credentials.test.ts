@@ -7,6 +7,7 @@ const view = (patch: Partial<AppCredentialView>): AppCredentialView => ({
   source: 'impostazioni',
   publicId: '86abc',
   hasSecret: true,
+  configId: null,
   redirectUri: 'https://code965.github.io/Prisma/oauth/linkedin/',
   r2: null,
   updatedAt: null,
@@ -24,6 +25,13 @@ describe('app delle piattaforme', () => {
     expect(isAppConfigured(view({ hasSecret: false }))).toBe(false);
     expect(isAppConfigured(view({ source: 'nessuna', publicId: null }))).toBe(false);
     expect(isAppConfigured(undefined)).toBe(false);
+  });
+
+  it('per Instagram serve anche il Configuration ID', () => {
+    const old = view({ key: 'instagram' });
+    expect(isAppConfigured(old)).toBe(false);
+    expect(appStatusLabel(old)).toBe('Manca il Configuration ID');
+    expect(isAppConfigured({ ...old, configId: '1234567890' })).toBe(true);
   });
 
   it('descrive lo stato e da dove arrivano le credenziali', () => {

@@ -99,6 +99,39 @@ describe('credenziali delle app (SQLite)', () => {
     );
   });
 
+  it('Instagram: vuole il Configuration ID e lo restituisce', async () => {
+    await withRollback(
+      async (ctx) => {
+        const save = (payload: object) =>
+          ctx.call({ method: 'PUT', url: '/settings/apps/instagram', payload });
+        const app = { clientId: '111222333', clientSecret: 'super-segreto' };
+        expect((await save(app)).statusCode).toBe(422);
+        expect((await save({ ...app, configId: 'non-un-numero' })).statusCode).toBe(400);
+
+        const saved = await save({ ...app, configId: ' 444555666 ' });
+        expect(saved.json()).toMatchObject({ publicId: '111222333', configId: '444555666' });
+        expect(saved.body).not.toContain('super-segreto');
+        // Stessa app: segreto e configurazione restano; per un'altra app non valgono.
+        expect((await save({ clientId: '111222333' })).json()).toMatchObject({
+          hasSecret: true,
+          configId: '444555666',
+        });
+        const other = await save({ clientId: '999888777', clientSecret: 'altro' });
+        expect(other.statusCode).toBe(422);
+      },
+      { appCredentials: config([]) },
+    );
+  });
+
+  it('credenziali Instagram salvate senza Configuration ID: non si usa quello del .env', () => {
+    const env = applySavedCredentials(
+      { ...ENV, INSTAGRAM_CONFIG_ID: '123456' },
+      { instagram: { clientId: 'vecchia', clientSecret: 's' } },
+    );
+    expect(env.INSTAGRAM_APP_ID).toBe('vecchia');
+    expect(env.INSTAGRAM_CONFIG_ID).toBeUndefined();
+  });
+
   it('R2: controlla Account ID e indirizzi', async () => {
     await withRollback(
       async (ctx) => {

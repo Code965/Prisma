@@ -78,8 +78,13 @@ describe('brand attivo', () => {
     expect(blog.account?.displayName).toBe('nuovo.test');
   });
 
-  it('per Instagram ricorda che il token si rinnova da solo', () => {
-    const [, instagram] = accountRows([account({ platform: 'instagram' })], now);
-    expect(instagram!.note).toBe('Token valido ancora 55 giorni · rinnovo automatico');
+  it('per Instagram mostra la scadenza solo se c’è, senza promettere il rinnovo', () => {
+    const [, expiring] = accountRows([account({ platform: 'instagram' })], now);
+    expect(expiring!.note).toBe('Token valido ancora 55 giorni');
+    const [, lasting] = accountRows(
+      [account({ platform: 'instagram', tokenExpiresAt: null })],
+      now,
+    );
+    expect(lasting).toMatchObject({ statusLabel: 'Collegato', note: null });
   });
 });

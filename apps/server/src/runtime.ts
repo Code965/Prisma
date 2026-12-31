@@ -149,20 +149,15 @@ export async function createPrismaRuntime(baseEnv: Env, options: RuntimeOptions 
   const collector = createMetricsCollector({ db, publishers, accessToken, logger: app.log });
   const timers: NodeJS.Timeout[] = [];
 
-  /** Lavori periodici: scheduler, metriche, suggerimenti dell'AI, rinnovo dei token Instagram. */
+  /** Lavori periodici: scheduler, metriche, suggerimenti dell'AI, pulizia di R2. */
   function startBackground(): void {
-    // Rinnovo dei token Instagram (60 giorni) prima della scadenza: all'avvio e ogni 6 ore.
-    const refreshInstagram = () =>
-      services.instagramOAuth
-        .refreshExpiring()
-        .then((result) => {
-          if (result.refreshed || result.failed) app.log.info(result, 'Rinnovo token Instagram');
-        })
-        .catch((error: unknown) =>
-          app.log.error({ err: error }, 'Rinnovo token Instagram fallito'),
-        );
-    timers.push(setInterval(() => void refreshInstagram(), 6 * 60 * 60_000));
-    void refreshInstagram();
+    // Account Instagram collegati con il vecchio accesso: si invita a ricollegarli.
+    services.instagramOAuth
+      .disconnectLegacy()
+      .then((count) => count && app.log.info({ count }, 'Account Instagram da ricollegare'))
+      .catch((error: unknown) =>
+        app.log.error({ err: error }, 'Controllo degli account Instagram fallito'),
+      );
 
     // Pulizia di R2 una volta al giorno (file di export superati da più di 7 giorni).
     if (storage) {

@@ -56,7 +56,7 @@ function request(v = variant(), media = [image(1), image(0)]): PublishRequest {
     publicationId: 3,
     idempotencyKey: 'k'.repeat(64),
     variant: v,
-    account: { id: 1, externalId: '1789', accessToken: 'lungo-1' },
+    account: { id: 1, externalId: '1789', accessToken: 'sistema-1' },
     media,
   };
 }
@@ -104,6 +104,7 @@ describe('Instagram: controlli', () => {
 
   it('toglie il #_ finale dal codice di autorizzazione', () => {
     expect(cleanAuthorizationCode('abc#_')).toBe('abc');
+    expect(cleanAuthorizationCode('abc#_=_')).toBe('abc');
     expect(cleanAuthorizationCode('abc')).toBe('abc');
   });
 });
@@ -130,7 +131,7 @@ describe('Instagram: pubblicazione', () => {
     );
     expect(publish!.url.pathname).toBe('/v27.0/1789/media_publish');
     expect(publish!.params.get('creation_id')).toBe('c3');
-    expect(posts.every((r) => r.params.get('access_token') === 'lungo-1')).toBe(true);
+    expect(posts.every((r) => r.params.get('access_token') === 'sistema-1')).toBe(true);
   });
 
   it('una slide sola diventa un post con un’immagine', async () => {
@@ -149,31 +150,31 @@ describe('Instagram: pubblicazione', () => {
         .catch((e: unknown) => e)) as PublishError;
 
     const quota = FakeInstagram.happyPath().on(
-      'GET https://graph.instagram.com/v27.0/1789/content_publishing_limit',
+      'GET https://graph.facebook.com/v27.0/1789/content_publishing_limit',
       () => Response.json({ data: [{ quota_usage: 50, config: { quota_total: 50 } }] }),
     );
     expect(await errorOf(quota)).toMatchObject({ retryable: true });
 
     const busy = FakeInstagram.happyPath().on(
-      'POST https://graph.instagram.com/v27.0/1789/media',
+      'POST https://graph.facebook.com/v27.0/1789/media',
       () => new Response('{"error":{"message":"Service unavailable"}}', { status: 503 }),
     );
     expect(await errorOf(busy)).toMatchObject({ retryable: true });
 
-    const slow = FakeInstagram.happyPath().on('GET https://graph.instagram.com/v27.0/c*', () =>
+    const slow = FakeInstagram.happyPath().on('GET https://graph.facebook.com/v27.0/c*', () =>
       Response.json({ status_code: 'IN_PROGRESS' }),
     );
     const timeout = await errorOf(slow, { containerTimeoutMs: 0 });
     expect(timeout.retryable).toBe(true);
     expect(timeout.message).toMatch(/preparando/);
 
-    const failed = FakeInstagram.happyPath().on('GET https://graph.instagram.com/v27.0/c*', () =>
+    const failed = FakeInstagram.happyPath().on('GET https://graph.facebook.com/v27.0/c*', () =>
       Response.json({ status_code: 'ERROR' }),
     );
     expect(await errorOf(failed)).toMatchObject({ retryable: false });
 
     const uncertain = FakeInstagram.happyPath().on(
-      'POST https://graph.instagram.com/v27.0/1789/media_publish',
+      'POST https://graph.facebook.com/v27.0/1789/media_publish',
       () => new Response('{"error":{"message":"oops"}}', { status: 500 }),
     );
     const error = await errorOf(uncertain);
@@ -182,7 +183,7 @@ describe('Instagram: pubblicazione', () => {
     expect(error.message).toMatch(/Esito incerto/);
 
     const expired = FakeInstagram.happyPath().on(
-      'POST https://graph.instagram.com/v27.0/1789/media_publish',
+      'POST https://graph.facebook.com/v27.0/1789/media_publish',
       () => new Response('{"error":{"message":"Invalid token","code":190}}', { status: 400 }),
     );
     expect((await errorOf(expired)).message).toMatch(/ricollega/);
@@ -190,7 +191,7 @@ describe('Instagram: pubblicazione', () => {
 
   it('se il link non arriva il post resta pubblicato con un avviso', async () => {
     const instagram = FakeInstagram.happyPath().on(
-      'GET https://graph.instagram.com/v27.0/m-100',
+      'GET https://graph.facebook.com/v27.0/m-100',
       () => new Response('errore', { status: 500 }),
     );
     const result = await setup(instagram).adapter.publish(request());
@@ -201,11 +202,11 @@ describe('Instagram: pubblicazione', () => {
 });
 
 describe('Instagram: metriche', () => {
-  const account = { id: 1, externalId: '1789', accessToken: 'lungo-1' };
+  const account = { id: 1, externalId: '1789', accessToken: 'sistema-1' };
 
   it('insights del post; senza `views` se Instagram la rifiuta per quel media', async () => {
     const instagram = FakeInstagram.happyPath().on(
-      'GET https://graph.instagram.com/v27.0/m-100/insights',
+      'GET https://graph.facebook.com/v27.0/m-100/insights',
       (request) =>
         request.params.get('metric')!.includes('views')
           ? Response.json(
@@ -230,7 +231,7 @@ describe('Instagram: metriche', () => {
 
   it('copertura giornaliera dell’account e follower del giorno', async () => {
     const instagram = FakeInstagram.happyPath()
-      .on('GET https://graph.instagram.com/v27.0/1789/insights', (request) => {
+      .on('GET https://graph.facebook.com/v27.0/1789/insights', (request) => {
         expect(Object.fromEntries(request.params)).toMatchObject({
           metric: 'reach',
           period: 'day',
@@ -248,7 +249,7 @@ describe('Instagram: metriche', () => {
           ],
         });
       })
-      .on('GET https://graph.instagram.com/v27.0/1789', () =>
+      .on('GET https://graph.facebook.com/v27.0/1789', () =>
         Response.json({ followers_count: 2140 }),
       );
     const { adapter } = setup(instagram);

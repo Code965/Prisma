@@ -88,15 +88,14 @@ export function accountRows(accounts: readonly SocialAccount[], now: Date): Acco
 }
 
 /**
- * Il token Instagram si rinnova da solo prima della scadenza, quello LinkedIn no; per YouTube
- * il server ne chiede uno nuovo a ogni uso.
+ * Il token di TikTok si rinnova da solo, quelli di LinkedIn e Instagram no (quello di Instagram di
+ * norma non scade); per YouTube il server ne chiede uno nuovo a ogni uso.
  */
 function accountNote(platform: Platform, tokenExpiresAt: string | null, now: Date): string | null {
   if (platform === 'youtube') return 'Accesso rinnovato a ogni caricamento';
   const expiry = expiryNote(tokenExpiresAt, now);
   // TikTok: la scadenza è quella del refresh token, che si rinnova a ogni uso.
-  const renews = platform === 'instagram' || platform === 'tiktok';
-  return renews && expiry ? `${expiry} · rinnovo automatico` : expiry;
+  return platform === 'tiktok' && expiry ? `${expiry} · rinnovo automatico` : expiry;
 }
 
 function expiryNote(tokenExpiresAt: string | null, now: Date): string | null {

@@ -45,11 +45,13 @@ export function instagramOAuthConfig(
 ): InstagramOAuthConfig | null {
   const appId = env.INSTAGRAM_APP_ID?.trim();
   const appSecret = env.INSTAGRAM_APP_SECRET?.trim();
-  if (!appId || !appSecret) return null;
+  const configId = env.INSTAGRAM_CONFIG_ID?.trim();
+  if (!appId || !appSecret || !configId) return null;
   return {
     client,
     appId,
     appSecret,
+    configId,
     redirectUri: env.INSTAGRAM_REDIRECT_URI,
     cipher,
     stateSecret: deriveStateSecret(env.TOKEN_ENCRYPTION_KEY),
