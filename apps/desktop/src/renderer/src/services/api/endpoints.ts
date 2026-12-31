@@ -12,8 +12,10 @@ import {
   type AutoEditRequest,
   AppCredentialViewSchema,
   type AppCredentialKey,
+  AiCliStatusSchema,
   AiSettingsTestResultSchema,
   AiSettingsViewSchema,
+  type AiCliStatusInput,
   type AiSettingsInput,
   BrandSchema,
   type BrandUpdate,
@@ -265,6 +267,9 @@ export const api = {
   saveAiSettings: (input: AiSettingsInput) =>
     apiRequest('PUT', '/ai/settings', AiSettingsViewSchema, input),
   removeAiSettings: () => apiRequest('DELETE', '/ai/settings', AiSettingsViewSchema),
+  /** Installazione, accesso e modelli della CLI di un abbonamento. */
+  aiCliStatus: (input: AiCliStatusInput) =>
+    apiRequest('POST', '/ai/cli/status', AiCliStatusSchema, input),
   /** Con `input` prova quel servizio prima di salvarlo; senza, quello in uso. */
   testAiSettings: (input?: AiSettingsInput) =>
     apiRequest('POST', '/ai/settings/test', AiSettingsTestResultSchema, input),

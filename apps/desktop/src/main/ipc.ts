@@ -49,7 +49,7 @@ import {
 import type { Core } from './core.js';
 import { getConnection, getSettingsView, saveSettings, startupMode } from './settings.js';
 
-const REQUEST_TIMEOUT_MS = 180_000; // la generazione con l'LLM può richiedere tempo
+const REQUEST_TIMEOUT_MS = 600_000; // la generazione con l'LLM (soprattutto con le CLI) può richiedere tempo
 
 /**
  * Server dentro l'app (modalità `locale`): avviato all'apertura in `index.ts`. Null se i dati

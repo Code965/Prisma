@@ -124,6 +124,46 @@ describe.skipIf(!databaseUrl)('impostazioni dell’AI (MySQL)', () => {
     );
   });
 
+  it('una CLI si salva senza indirizzo, modello e chiave; lo stato arriva dal programma', async () => {
+    const { config, made } = settingsConfig(ENV);
+    config.cliStatus = async (preset, path) => ({
+      preset,
+      path: path || 'C:/bin/codex.exe',
+      version: '0.174.0',
+      login: 'abbonamento',
+      models: ['gpt-x'],
+    });
+    await withRollback(
+      async (ctx) => {
+        const saved = await ctx.call({
+          method: 'PUT',
+          url: '/ai/settings',
+          payload: { preset: 'codex', baseUrl: '', model: '' },
+        });
+        expect(saved.json()).toMatchObject({ preset: 'codex', baseUrl: '', hasKey: false });
+        const tested = await ctx.call({ method: 'POST', url: '/ai/settings/test' });
+        expect(tested.statusCode).toBe(200);
+        expect(made.at(-1)).toEqual({ preset: 'codex', baseUrl: '', model: '', apiKey: null });
+
+        const status = await ctx.call({
+          method: 'POST',
+          url: '/ai/cli/status',
+          payload: { preset: 'codex' },
+        });
+        expect(status.json()).toMatchObject({ login: 'abbonamento', models: ['gpt-x'] });
+
+        // Il modello diventa un argomento del programma: niente opzioni nascoste.
+        const injected = await ctx.call({
+          method: 'PUT',
+          url: '/ai/settings',
+          payload: { preset: 'codex', baseUrl: '', model: '--dangerously-bypass' },
+        });
+        expect(injected.statusCode).toBe(400);
+      },
+      { aiSettings: config },
+    );
+  });
+
   it('la prova di un servizio che non risponde dà 422 con il motivo', async () => {
     const { config, failWith } = settingsConfig(null);
     await withRollback(

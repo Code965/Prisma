@@ -35,5 +35,6 @@ export const queryKeys = {
   revisions: (variantId: number) => ['variants', variantId, 'revisions'] as const,
   connection: ['connection'] as const,
   aiSettings: ['ai-settings'] as const,
+  aiCli: (preset: string, path: string) => ['ai-cli', preset, path] as const,
   appCredentials: ['app-credentials'] as const,
 };

@@ -36,7 +36,7 @@ Come la luce in un prisma: un’idea entra al centro ed esce divisa in quattro f
 ## Come è fatto
 
 - **App desktop** (Windows): Electron + React. Tutto gira sul tuo PC: i dati stanno in un database SQLite nella cartella dell’app, e video e file si lavorano con FFmpeg, whisper.cpp e FilmCraft.
-- **Motore** (dentro l’app): Fastify + SQLite. Tiene i token delle piattaforme (cifrati), chiama l’AI che scegli tu (Ollama o LM Studio gratis sul tuo PC, oppure DeepSeek, OpenAI, OpenRouter… con la tua chiave) e fa girare lo scheduler.
+- **Motore** (dentro l’app): Fastify + SQLite. Tiene i token delle piattaforme (cifrati), chiama l’AI che scegli tu (Ollama o LM Studio gratis sul tuo PC, il tuo abbonamento ChatGPT, Claude o Google AI tramite la CLI ufficiale, oppure DeepSeek, OpenAI, OpenRouter… con la tua chiave) e fa girare lo scheduler.
 - **Piattaforme**: API ufficiali di LinkedIn, Instagram, YouTube e TikTok, più la [Blog API](docs/blog-api.md) per pubblicare sul tuo blog personale. File da pubblicare su Cloudflare R2.
 
 Dettagli tecnici, scelte e stato dei lavori sono in [CLAUDE.md](CLAUDE.md).
@@ -53,7 +53,8 @@ Dettagli tecnici, scelte e stato dei lavori sono in [CLAUDE.md](CLAUDE.md).
 Al primo avvio non c’è nulla da configurare per i dati: stanno sul tuo PC. Per pubblicare, in
 **Impostazioni › Account** crei e inserisci le tue app di LinkedIn, Instagram, YouTube e TikTok (Prisma ti
 guida passo passo) e, per caroselli e video, l’archivio Cloudflare R2. In **Impostazioni › AI** scegli il
-servizio che scrive le bozze (Ollama gratis sul PC, oppure DeepSeek, OpenAI, OpenRouter… con la tua chiave).
+servizio che scrive le bozze: Ollama gratis sul PC, il tuo abbonamento tramite Codex CLI, Claude Code o
+Antigravity CLI (da installare, con l’accesso già fatto), oppure DeepSeek, OpenAI, OpenRouter… con la tua chiave.
 
 Windows potrebbe mostrare «Editore sconosciuto»: l’installer non è firmato. Scegli _Ulteriori
 informazioni › Esegui comunque_.

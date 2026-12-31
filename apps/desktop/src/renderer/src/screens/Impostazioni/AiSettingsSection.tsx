@@ -1,4 +1,4 @@
-import { AI_PRESET_INFO, type AiSettingsView } from '@prisma-app/shared';
+import { AI_PRESET_INFO, isAiCliPreset, type AiSettingsView } from '@prisma-app/shared';
 import { useState } from 'react';
 import { Button } from '../../components/Button/Button';
 import {
@@ -13,15 +13,18 @@ import {
   aiFormProblem,
   aiStatusLabel,
   initialAiForm,
+  presetTag,
   switchPreset,
   type AiForm,
 } from '../../services/ai-settings';
 import { errorMessage } from '../../services/api/client';
+import { AiCliFields } from './AiCliFields';
 import styles from './Impostazioni.module.css';
 
 /**
  * Impostazioni › AI: il servizio che scrive le bozze. Qualsiasi servizio compatibile OpenAI,
- * gratuito sul computer (Ollama, LM Studio) o in rete con la propria chiave. La chiave va al
+ * gratuito sul computer (Ollama, LM Studio) o in rete con la propria chiave, oppure la CLI di un
+ * abbonamento (ChatGPT, Claude, Google AI). La chiave va al
  * server, che la conserva cifrata e non la rimanda mai indietro.
  */
 export function AiSettingsSection() {
@@ -90,59 +93,57 @@ function AiSettingsForm({ view }: { view: AiSettingsView }) {
               }}
             >
               <span className={styles.brandName}>{presetInfo.label}</span>
-              <span className={styles.presetTag}>
-                {presetInfo.local
-                  ? 'Gratis · sul tuo PC'
-                  : presetInfo.needsKey
-                    ? 'Con chiave'
-                    : 'In rete'}
-              </span>
+              <span className={styles.presetTag}>{presetTag(preset)}</span>
             </button>
           );
         })}
       </div>
       <span className={styles.sectionHint}>{info.description}</span>
 
-      <div className={styles.fields}>
-        <div className={styles.field}>
-          <label htmlFor="ai-url" className={styles.label}>
-            Indirizzo del servizio
-          </label>
-          <input
-            id="ai-url"
-            className={`${styles.input} mono`}
-            value={form.baseUrl}
-            onChange={(event) => update({ baseUrl: event.target.value })}
-            placeholder="https://…/v1"
-          />
+      {isAiCliPreset(form.preset) ? (
+        <AiCliFields key={form.preset} preset={form.preset} form={form} onChange={update} />
+      ) : (
+        <div className={styles.fields}>
+          <div className={styles.field}>
+            <label htmlFor="ai-url" className={styles.label}>
+              Indirizzo del servizio
+            </label>
+            <input
+              id="ai-url"
+              className={`${styles.input} mono`}
+              value={form.baseUrl}
+              onChange={(event) => update({ baseUrl: event.target.value })}
+              placeholder="https://…/v1"
+            />
+          </div>
+          <div className={styles.field}>
+            <label htmlFor="ai-model" className={styles.label}>
+              Modello
+            </label>
+            <input
+              id="ai-model"
+              className={`${styles.input} mono`}
+              value={form.model}
+              onChange={(event) => update({ model: event.target.value })}
+              placeholder={info.modelHint}
+            />
+          </div>
+          <div className={styles.field}>
+            <label htmlFor="ai-key" className={styles.label}>
+              Chiave API{info.needsKey ? '' : ' (se serve)'}
+            </label>
+            <input
+              id="ai-key"
+              type="password"
+              className={`${styles.input} mono`}
+              value={form.apiKey}
+              onChange={(event) => update({ apiKey: event.target.value })}
+              placeholder={keySaved ? 'Salvata: lascia vuoto per tenerla' : 'Incolla la chiave'}
+              autoComplete="off"
+            />
+          </div>
         </div>
-        <div className={styles.field}>
-          <label htmlFor="ai-model" className={styles.label}>
-            Modello
-          </label>
-          <input
-            id="ai-model"
-            className={`${styles.input} mono`}
-            value={form.model}
-            onChange={(event) => update({ model: event.target.value })}
-            placeholder={info.modelHint}
-          />
-        </div>
-        <div className={styles.field}>
-          <label htmlFor="ai-key" className={styles.label}>
-            Chiave API{info.needsKey ? '' : ' (se serve)'}
-          </label>
-          <input
-            id="ai-key"
-            type="password"
-            className={`${styles.input} mono`}
-            value={form.apiKey}
-            onChange={(event) => update({ apiKey: event.target.value })}
-            placeholder={keySaved ? 'Salvata: lascia vuoto per tenerla' : 'Incolla la chiave'}
-            autoComplete="off"
-          />
-        </div>
-      </div>
+      )}
       <span className={styles.sectionHint}>
         {problem ??
           'Prova il collegamento prima di salvare: Prisma fa una domanda brevissima al modello.'}

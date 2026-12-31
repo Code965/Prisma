@@ -243,6 +243,33 @@
   color: var(--muted);
 }
 
+.cliStatus {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.cliCommand {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line2);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 12px;
+  user-select: all;
+}
+
+.cliActions {
+  display: flex;
+  gap: 14px;
+  font-size: 12px;
+}
+
+.cliActions button {
+  font-size: inherit;
+}
+
 /* --- App delle piattaforme ---------------------------------------------------------------------- */
 
 .guide {

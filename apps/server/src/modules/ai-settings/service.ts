@@ -1,5 +1,8 @@
 import {
   AI_PRESET_INFO,
+  isAiCliPreset,
+  type AiCliPreset,
+  type AiCliStatus,
   type AiSettingsInput,
   type AiSettingsTestResult,
   type AiSettingsView,
@@ -10,6 +13,7 @@ import { tokenContext, type TokenCipher } from '../../crypto/token-cipher.js';
 import type { DbExecutor } from '../../db/executor.js';
 import { aiSettings } from '../../db/schema.js';
 import { BusinessRuleError, NotConfiguredError } from '../../http/error-handler.js';
+import { cliStatus } from '../../llm/cli/status.js';
 import { createProviderFromConfig, type AiProviderConfig } from '../../llm/factory.js';
 import { LlmError, type LlmProvider, type LlmSource } from '../../llm/types.js';
 
@@ -24,13 +28,15 @@ export interface AiSettingsConfig {
   timeoutMs: number;
   /** Solo per i test. */
   makeProvider?: (config: AiProviderConfig) => LlmProvider;
+  cliStatus?: typeof cliStatus;
 }
 
 const PingSchema = z.object({ ok: z.boolean() });
 
 /**
  * Servizio AI scelto dall'utente (Impostazioni › AI): qualsiasi servizio compatibile OpenAI,
- * locale (Ollama, LM Studio) o in rete (DeepSeek, OpenAI, OpenRouter…). La chiave resta cifrata
+ * locale (Ollama, LM Studio) o in rete (DeepSeek, OpenAI, OpenRouter…), oppure la CLI di un
+ * abbonamento (Codex, Claude Code, Antigravity). La chiave resta cifrata
  * sul server e non torna mai al desktop. `source` dà ai servizi il provider in uso a ogni
  * operazione, così un cambio vale subito senza riavviare.
  */
@@ -79,6 +85,9 @@ export function createAiSettingsService(deps: { db: DbExecutor; config: AiSettin
 
   /** Configurazione da provare o salvare: la chiave assente resta quella salvata. */
   async function resolveInput(input: AiSettingsInput): Promise<AiProviderConfig> {
+    if (isAiCliPreset(input.preset)) {
+      return { preset: input.preset, baseUrl: input.baseUrl, model: input.model, apiKey: null };
+    }
     const row = await readRow();
     const apiKey =
       input.apiKey === undefined ? (row ? decryptKey(row.apiKeyEnc) : null) : input.apiKey || null;
@@ -131,6 +140,10 @@ export function createAiSettingsService(deps: { db: DbExecutor; config: AiSettin
   return {
     source,
     view,
+
+    /** La CLI di un abbonamento è installata? Con quale accesso e quali modelli? */
+    cliStatus: (preset: AiCliPreset, path: string): Promise<AiCliStatus> =>
+      (deps.config?.cliStatus ?? cliStatus)(preset, path),
 
     async save(input: AiSettingsInput): Promise<AiSettingsView> {
       const { cipher } = requireConfig();

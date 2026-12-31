@@ -1107,6 +1107,27 @@ subscribersLost`, `dimensions=day` (gli ultimi giorni arrivano in ritardo). Ness
   toglie e continua; `extractJson` accetta il JSON in un blocco ```json o tra testo. Preset in
   `packages/shared/src/schemas/ai-settings.ts` (`AI_PRESET_INFO`: indirizzo, modello proposto solo per DeepSeek, chiave
   sì/no, locale). DeepSeek verificato (novembre 2026): `deepseek-flash` (default) e `deepseek-v4-pro`.
+- **CLI degli abbonamenti** (`llm/cli/`, preset `codex`, `claude-code`, `antigravity`; verificate su documentazione e
+  `--help`, dicembre 2026): Prisma avvia il programma ufficiale così com'è, con l'accesso già fatto dall'utente, e non
+  legge mai le sue credenziali. Per questi preset `ai_settings.base_url` è il percorso del programma (vuoto = PATH e
+  cartelle degli installer, `find.ts`; un percorso scelto deve avere il nome della CLI) e `model` vuoto = predefinito.
+  Con npm su Windows si avvia il vero `codex.exe` dentro il pacchetto, non lo script `.cmd`.
+  - **Google**: dal 18 giugno 2026 Gemini CLI non serve più gli account personali, Pro e Ultra: la sostituisce
+    Antigravity CLI (`agy`). Il prompt su stdin è ammesso solo con `--input-format/--output-format stream-json`.
+  - **Niente strumenti** (nei prompt entrano testi di altri): Codex con sandbox `read-only` e funzioni spente
+    (`code_mode_host` è quella che blocca davvero gli strumenti nei modelli recenti), Claude Code con `--tools ""` e
+    `--safe-mode` (non `--bare`, che ignora l'abbonamento), Antigravity con regole `deny` in `--settings`. Cartella
+    di lavoro vuota e temporanea, cancellata sempre.
+  - Prompt su stdin (gli argomenti su Windows hanno un limite), ambiente con sole variabili ammesse
+    (`cliEnvironment`: né segreti di Prisma né chiavi API, che farebbero pagare a consumo), 5 minuti per risposta.
+    `maxTokens` e `temperature` vengono ignorati.
+  - `POST /ai/cli/status` (`preset`, `path`): percorso, versione, accesso (`abbonamento|chiave|assente|sconosciuto`) e
+    modelli da proporre; nelle Impostazioni `AiCliFields` mostra il comando per installare o accedere.
+  - **Condizioni**: Anthropic non permette ad app di terzi di offrire il login Claude.ai o di instradare richieste con i
+    piani dei propri utenti (code.claude.com/docs/en/legal-and-compliance); Google ammette `agy` in modalità headless
+    ma non come «raw model proxy» (antigravity.google/terms). Da rivalutare se Prisma viene distribuita ad altri.
+  - Provato con Codex 0.174 e abbonamento ChatGPT (bozze LinkedIn, Instagram e articolo in 59 s). Claude Code provato
+    fino all'accesso (scaduto su questo PC); Antigravity solo con uscite finte costruite dalla documentazione.
 - **Impostazioni › AI** (`modules/ai-settings/`, tabella `ai_settings` con una riga, migrazione `0007_ai_settings`):
   `GET/PUT/DELETE /ai/settings`, `POST /ai/settings/test` (con corpo prova quel servizio, senza quello in uso: domanda
   minima `{"ok": true}`, errore → 422 con il motivo). Chiave cifrata con `tokenContext('ai', 'settings')`, mai restituita

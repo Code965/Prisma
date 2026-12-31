@@ -57,7 +57,7 @@ export function SetupWizard({ onDone }: { onDone: () => void }) {
           {step === 'ai' && (
             <StepIntro
               title="Chi scrive le bozze"
-              text="Scegli il servizio AI. Ollama e LM Studio sono gratis e girano sul tuo PC; DeepSeek, OpenAI e OpenRouter usano la tua chiave. Puoi farlo anche dopo."
+              text="Scegli il servizio AI. Ollama e LM Studio sono gratis e girano sul tuo PC; Codex, Claude Code e Antigravity usano il tuo abbonamento; DeepSeek, OpenAI e OpenRouter usano la tua chiave. Puoi farlo anche dopo."
             >
               <AiSettingsSection />
             </StepIntro>

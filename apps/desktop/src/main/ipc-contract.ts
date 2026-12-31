@@ -1,4 +1,5 @@
 import {
+  AI_CLI_INFO,
   BrandKitSchema,
   TemplateIdSchema,
   CarouselSchema,
@@ -142,6 +143,8 @@ const EXTERNAL_PREFIXES = [
   'https://console.cloud.google.com/apis/credentials',
   'https://developers.tiktok.com/apps',
   'https://dash.cloudflare.com/',
+  // Guide delle CLI per usare l'AI degli abbonamenti.
+  ...Object.values(AI_CLI_INFO).map((cli) => cli.guideUrl),
   // Chiave gratuita per il B-roll (6d).
   'https://pixabay.com/api/docs/',
 ];

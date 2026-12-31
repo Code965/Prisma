@@ -5,8 +5,10 @@ import {
   aiFormInput,
   aiFormProblem,
   aiStatusLabel,
+  cliView,
   initialAiForm,
   presetForm,
+  presetTag,
   switchPreset,
 } from './ai-settings';
 
@@ -66,5 +68,37 @@ describe('impostazioni dell’AI', () => {
     expect(aiStatusLabel(saved)).toBe('In uso: DeepSeek · deepseek-flash');
     expect(aiStatusLabel({ ...saved, source: 'env' })).toMatch(/\.env/);
     expect(aiStatusLabel(none)).toMatch(/Nessuna AI/);
+    expect(aiStatusLabel({ ...saved, preset: 'codex', baseUrl: '', model: '' })).toBe(
+      'In uso: Codex CLI · modello predefinito',
+    );
+  });
+
+  it('una CLI non chiede né indirizzo né modello né chiave', () => {
+    const form = switchPreset(initialAiForm(saved), 'codex');
+    expect(form).toEqual(presetForm('codex'));
+    expect(aiFormProblem(form, saved)).toBeNull();
+    expect(aiFormInput(form, saved)).toEqual({ preset: 'codex', baseUrl: '', model: '' });
+    // Il percorso del programma non diventa l'indirizzo di un servizio.
+    expect(switchPreset({ ...form, baseUrl: 'C:/bin/codex.exe' }, 'openai')).toEqual(
+      presetForm('openai'),
+    );
+    expect(presetTag('codex')).toMatch(/abbonamento/);
+  });
+
+  it('dice cosa manca per usare una CLI', () => {
+    const status = {
+      preset: 'claude-code' as const,
+      path: 'C:/bin/claude.exe',
+      version: '2.1.337',
+      login: 'abbonamento' as const,
+      models: [],
+    };
+    expect(cliView(status)).toMatchObject({ ready: true, command: null });
+    expect(cliView({ ...status, login: 'assente' })).toMatchObject({
+      ready: false,
+      command: 'claude auth login',
+    });
+    expect(cliView({ ...status, login: 'chiave' }).text).toMatch(/consumo/);
+    expect(cliView({ ...status, path: null }).command).toMatch(/install/);
   });
 });
