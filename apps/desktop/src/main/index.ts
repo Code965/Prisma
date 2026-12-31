@@ -11,7 +11,9 @@ import { setupBackground, startedHidden } from './background.js';
 import { captureImage, captureJpeg } from './export/carousel-export.js';
 import { handleAppAssets } from './app-assets.js';
 import { createRecordingService } from './recording.js';
-import { registerIpcHandlers, setCore, slideFontFaceCss } from './ipc.js';
+import { forwardToServer, registerIpcHandlers, setCore, slideFontFaceCss } from './ipc.js';
+import { setupLume } from './lume.js';
+import { LUME_PATH } from './lume-server.js';
 import { startupMode } from './settings.js';
 import { handleMediaProtocol, registerMediaScheme } from './video/media-protocol.js';
 import { LocalStore } from './video/store.js';
@@ -251,6 +253,10 @@ void app.whenReady().then(async () => {
     recording,
     dictation,
   );
+  setupLume({
+    userDataDir,
+    forward: (body) => forwardToServer({ method: 'POST', path: LUME_PATH, body }),
+  });
   const updates = registerUpdates();
 
   // L'intro resta almeno SPLASH_MIN_MS, poi lascia il posto alla finestra principale.

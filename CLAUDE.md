@@ -676,6 +676,18 @@ Verificato sulla documentazione ufficiale (novembre 2026). Ogni utente crea le s
   `ghcr.io/code965/prisma-server` con il tag della versione e `latest`. Il bundle è provato da solo (health, 401
   senza token, dati iniziali); l'immagine la costruisce la CI (Docker non è installato su questo PC).
 
+## Ingresso per Lume (`docs/lume.md`)
+
+- `modules/lume/` nel server: MCP minimo scritto a mano (`mcp.ts`, un JSON-RPC per richiesta), strumenti (`tools.ts`) e
+  rotta `POST /mcp`. **Nessuno strumento approva, programma, pubblica o elimina**, e non ne vanno aggiunti; una bozza
+  approvata non si modifica da qui. Un test fissa l'elenco completo.
+- `jobs.ts`: Lume abbandona una chiamata dopo 2 minuti, le CLI possono metterne 5. Dopo 90 s si risponde «in corso», il
+  lavoro continua e si segue con `stato_prisma`; la stessa richiesta ripetuta non parte due volte.
+- Desktop: `main/lume-server.ts` ascolta su `127.0.0.1:47616` e inoltra solo `POST /mcp` a chi ha la chiave;
+  `main/lume.ts` tiene stato e chiave (cifrata con `safeStorage`) in `userData/lume.json`. Spento per default. La chiave non
+  arriva al renderer: «Copia la chiave» la mette negli appunti dal main.
+- Provato nell'app vera (dati a parte, AI finta) con il client MCP di Lume.
+
 ## Installazione, intro e aggiornamenti (desktop)
 
 - **Logo**: sorgenti in `design/brand/` (simbolo, icona, `prisma.ico`, LEGGIMI con colori e usi); `apps/desktop/build/`

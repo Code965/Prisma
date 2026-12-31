@@ -6,6 +6,7 @@ import { AccountsSection } from './AccountsSection';
 import { AiSettingsSection } from './AiSettingsSection';
 import { BackgroundSection } from './BackgroundSection';
 import { ConnectionSection } from './ConnectionSection';
+import { LumeSection } from './LumeSection';
 import { UpdatesSection } from './UpdatesSection';
 import { VideoToolsSection } from './VideoToolsSection';
 import styles from './Impostazioni.module.css';
@@ -64,6 +65,7 @@ export function ImpostazioniScreen() {
       <AccountsSection />
       <VideoToolsSection />
       <BackgroundSection />
+      <LumeSection />
       <UpdatesSection />
     </Page>
   );

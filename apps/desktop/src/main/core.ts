@@ -10,8 +10,8 @@ import type { ApiRequest, ApiResponse } from './ipc-contract.js';
 
 /**
  * Prisma «local-first»: lo stesso server dell'API gira dentro il processo principale di Electron,
- * con il database SQLite nella cartella dei dati. Nessuna porta aperta: le richieste del renderer
- * arrivano con `app.inject`, quindi nessun altro programma può usarle.
+ * con il database SQLite nella cartella dei dati. Le richieste arrivano con `app.inject`, senza una
+ * porta per l'API: l'unico ingresso per un altro programma è quello di Lume (`lume-server.ts`).
  */
 
 /** Database dei contenuti (diverso da `prisma.db`, che tiene i progetti video). */

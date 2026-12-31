@@ -6,7 +6,8 @@
   "type": "module",
   "exports": {
     "./runtime": "./src/runtime.ts",
-    "./config": "./src/config/env.ts"
+    "./config": "./src/config/env.ts",
+    "./api-token": "./src/auth/api-token.ts"
   },
   "scripts": {
     "dev": "tsx watch src/index.ts",

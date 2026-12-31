@@ -5,6 +5,7 @@ import type {
   ApiResponse,
   ConnectionSettingsInput,
   ConnectionSettingsView,
+  LumeSettings,
   CreateShortRequest,
   FilmcraftOpen,
   GenerateVideoRequest,
@@ -82,6 +83,10 @@ const CHANNELS = {
   restartApp: 'app:restart',
   backgroundGet: 'background:get',
   backgroundSet: 'background:set',
+  lumeGet: 'lume:get',
+  lumeSet: 'lume:set',
+  lumeCopyKey: 'lume:copy-key',
+  lumeRenewKey: 'lume:renew-key',
 } as const;
 
 /**
@@ -103,6 +108,14 @@ const api = {
     set: (
       input: Partial<Pick<BackgroundSettings, 'keepRunning' | 'openAtLogin'>>,
     ): Promise<BackgroundSettings> => ipcRenderer.invoke(CHANNELS.backgroundSet, input),
+  },
+  /** Collegamento con Lume: la chiave non passa mai da qui, il main la copia negli appunti. */
+  lume: {
+    get: (): Promise<LumeSettings> => ipcRenderer.invoke(CHANNELS.lumeGet),
+    set: (input: Pick<LumeSettings, 'enabled'>): Promise<LumeSettings> =>
+      ipcRenderer.invoke(CHANNELS.lumeSet, input),
+    copyKey: (): Promise<void> => ipcRenderer.invoke(CHANNELS.lumeCopyKey),
+    renewKey: (): Promise<LumeSettings> => ipcRenderer.invoke(CHANNELS.lumeRenewKey),
   },
   /** Riavvia Prisma (cambio tra dati sul computer e server remoto). */
   restart: (): Promise<void> => ipcRenderer.invoke(CHANNELS.restartApp),

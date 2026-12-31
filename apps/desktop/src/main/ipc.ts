@@ -62,7 +62,7 @@ export function setCore(started: Promise<Core> | null): void {
 }
 
 /** Richiesta dell'interfaccia: al server dentro l'app o a quello remoto. */
-async function forwardToServer(input: unknown): Promise<ApiResponse> {
+export async function forwardToServer(input: unknown): Promise<ApiResponse> {
   const request = ApiRequestSchema.parse(input);
   if (startupMode() === 'locale') {
     if (!core) {

@@ -68,6 +68,10 @@ export const IPC = {
   restartApp: 'app:restart',
   backgroundGet: 'background:get',
   backgroundSet: 'background:set',
+  lumeGet: 'lume:get',
+  lumeSet: 'lume:set',
+  lumeCopyKey: 'lume:copy-key',
+  lumeRenewKey: 'lume:renew-key',
 } as const;
 
 /** Evento dal main al renderer quando cambia lo stato degli aggiornamenti. */
@@ -87,6 +91,16 @@ export interface BackgroundSettings {
   available: boolean;
   /** L'avvio con Windows vale solo per l'app installata. */
   canOpenAtLogin: boolean;
+}
+
+/** Collegamento con Lume, spento finché l'utente non lo accende. */
+export const LumeSettingsSchema = z.object({ enabled: z.boolean() });
+export interface LumeSettings {
+  enabled: boolean;
+  /** L'ingresso è aperto e risponde. */
+  active: boolean;
+  address: string;
+  error: string | null;
 }
 
 /** Dove stanno i dati: dentro l'app (predefinito) o su un server Prisma separato. */
