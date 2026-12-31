@@ -2,6 +2,13 @@ import type { ReactElement } from 'react';
 
 /** Icone a tratto della sidebar e dell'interfaccia, copiate dagli SVG del mockup (viewBox 24). */
 const ICONS = {
+  menu: (
+    <>
+      <path d="M4 7h16" />
+      <path d="M4 12h16" />
+      <path d="M4 17h16" />
+    </>
+  ),
   dashboard: (
     <>
       <rect x="3" y="3" width="7" height="9" rx="1.5" />

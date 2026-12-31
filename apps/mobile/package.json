@@ -1,0 +1,31 @@
+{
+  "name": "@prisma-app/mobile",
+  "version": "0.1.0",
+  "license": "AGPL-3.0-only",
+  "description": "Prisma per Android: la stessa interfaccia, collegata alla Prisma sul PC",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build:web": "vite build",
+    "typecheck": "tsc --noEmit",
+    "sync": "vite build && cap sync android",
+    "apk": "node scripts/build-apk.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/app": "9.0.3",
+    "@capacitor/barcode-scanner": "4.1.0",
+    "@capacitor/core": "9.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1",
+    "@prisma-app/shared": "workspace:*",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^8.3.8"
+  }
+}

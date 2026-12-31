@@ -1,5 +1,6 @@
 import { BrowserWindow, app, dialog, ipcMain, shell } from 'electron';
 import { join, relative, isAbsolute } from 'node:path';
+import { z } from 'zod';
 import { exportCarousel } from './export/carousel-export.js';
 import { SLIDE_FONT_FILES } from './export/font-files.js';
 import { embeddedFontFaceCss } from './export/fonts.js';
@@ -18,6 +19,7 @@ import {
 } from '@prisma-app/shared';
 import type { RenderService } from './video/render.js';
 import type { TranscriptionService } from './video/transcription.js';
+import type { MobileService } from './mobile/service.js';
 import type { DictationService } from './video/dictation.js';
 import type { VideoService } from './video/video-service.js';
 import {
@@ -159,7 +161,16 @@ export function registerIpcHandlers(
   broll: BrollLibrary,
   recording: RecordingService,
   dictation: DictationService,
+  mobile: MobileService,
 ): void {
+  ipcMain.handle(IPC.mobileStatus, () => mobile.status());
+  ipcMain.handle(IPC.mobileSet, (_event, input: unknown) =>
+    mobile.setEnabled(z.boolean().parse(input)),
+  );
+  ipcMain.handle(IPC.mobilePair, () => mobile.startPairing());
+  ipcMain.handle(IPC.mobileRemove, (_event, input: unknown) =>
+    mobile.removeDevice(z.uuid().parse(input)),
+  );
   ipcMain.handle(IPC.dictationTranscribe, (_event, input: unknown) => {
     const { audio, language } = DictationRequestSchema.parse(input);
     return dictation.transcribe(audio, language);

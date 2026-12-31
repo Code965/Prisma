@@ -17,7 +17,7 @@ pubblicare ed eliminare restano all'utente**: per quelle azioni non esiste nessu
 ## In Prisma
 
 Impostazioni › Lume: accendere «Collega Lume», poi «Copia la chiave per Lume». L'ingresso è
-`http://127.0.0.1:47616/mcp`: ascolta solo su questo computer, vuole la chiave e non dà accesso ad altre rotte.
+`http://127.0.0.1:47618/mcp`: ascolta solo su questo computer, vuole la chiave e non dà accesso ad altre rotte.
 Funziona mentre Prisma è aperta o in background.
 
 ## Lume su un altro computer
@@ -25,7 +25,7 @@ Funziona mentre Prisma è aperta o in background.
 Con Tailscale si espone solo questo ingresso, mai altre porte. Esempio sulla porta 8443:
 
 ```powershell
-tailscale serve --bg --https=8443 --set-path /prisma http://127.0.0.1:47616/mcp
+tailscale serve --bg --https=8443 --set-path /prisma http://127.0.0.1:47618/mcp
 ```
 
 `tailscale serve --https=8443 --set-path /prisma off` lo chiude. Se la rete ha regole di accesso, serve il permesso dal

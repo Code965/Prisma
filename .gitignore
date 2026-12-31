@@ -18,3 +18,9 @@ apps/desktop/release/
 CLAUDE.local.md
 # Database SQLite del server da solo (pnpm dev)
 data/
+
+# APK generati e chiavi di firma Android
+apps/mobile/release/
+*.keystore
+*.jks
+*.p12

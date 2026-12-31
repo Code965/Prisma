@@ -1,0 +1,6 @@
+{
+  "appId": "io.github.code965.prisma",
+  "appName": "Prisma",
+  "webDir": "dist",
+  "android": { "path": "android" }
+}

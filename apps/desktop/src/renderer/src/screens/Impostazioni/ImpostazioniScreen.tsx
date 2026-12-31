@@ -7,6 +7,9 @@ import { AiSettingsSection } from './AiSettingsSection';
 import { BackgroundSection } from './BackgroundSection';
 import { ConnectionSection } from './ConnectionSection';
 import { LumeSection } from './LumeSection';
+import { MobileAccessSection } from './MobileAccessSection';
+import { PhoneConnectionSection } from './PhoneConnectionSection';
+import { isMobileApp } from '../../services/mobile-app';
 import { UpdatesSection } from './UpdatesSection';
 import { VideoToolsSection } from './VideoToolsSection';
 import styles from './Impostazioni.module.css';
@@ -15,11 +18,20 @@ import styles from './Impostazioni.module.css';
 export function ImpostazioniScreen() {
   const { brand, brands, selectBrand } = useBrand();
   const openSetup = useOpenSetup();
+  // Dal telefono chiavi, strumenti e account si vedono ma si cambiano sul PC.
+  const mobile = isMobileApp();
 
   return (
     <Page title="Impostazioni">
-      <ConnectionSection />
-      <AiSettingsSection />
+      {mobile ? (
+        <PhoneConnectionSection />
+      ) : (
+        <>
+          <ConnectionSection />
+          <MobileAccessSection />
+          <AiSettingsSection />
+        </>
+      )}
 
       <section aria-labelledby="h-brand" className={styles.section}>
         <div className={styles.sectionHead}>
@@ -54,19 +66,25 @@ export function ImpostazioniScreen() {
           })}
           {brands.length === 0 && <span className={styles.sectionHint}>Nessun brand caricato</span>}
         </div>
-        <div className={styles.buttons}>
-          <Button variant="secondary" size={32} onClick={openSetup}>
-            Apri la configurazione guidata
-          </Button>
-          <span className={styles.sectionHint}>Brand, argomenti, AI e account, passo passo</span>
-        </div>
+        {!mobile && (
+          <div className={styles.buttons}>
+            <Button variant="secondary" size={32} onClick={openSetup}>
+              Apri la configurazione guidata
+            </Button>
+            <span className={styles.sectionHint}>Brand, argomenti, AI e account, passo passo</span>
+          </div>
+        )}
       </section>
 
-      <AccountsSection />
-      <VideoToolsSection />
-      <BackgroundSection />
-      <LumeSection />
-      <UpdatesSection />
+      <AccountsSection readOnly={mobile} />
+      {!mobile && (
+        <>
+          <VideoToolsSection />
+          <BackgroundSection />
+          <LumeSection />
+          <UpdatesSection />
+        </>
+      )}
     </Page>
   );
 }

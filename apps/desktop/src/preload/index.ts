@@ -8,6 +8,8 @@ import type {
   LumeSettings,
   CreateShortRequest,
   FilmcraftOpen,
+  MobilePairing,
+  MobileStatus,
   GenerateVideoRequest,
   ExportCarouselRequest,
   ExportCarouselResult,
@@ -87,6 +89,10 @@ const CHANNELS = {
   lumeSet: 'lume:set',
   lumeCopyKey: 'lume:copy-key',
   lumeRenewKey: 'lume:renew-key',
+  mobileStatus: 'mobile:status',
+  mobileSet: 'mobile:set',
+  mobilePair: 'mobile:pair',
+  mobileRemove: 'mobile:remove',
 } as const;
 
 /**
@@ -116,6 +122,15 @@ const api = {
       ipcRenderer.invoke(CHANNELS.lumeSet, input),
     copyKey: (): Promise<void> => ipcRenderer.invoke(CHANNELS.lumeCopyKey),
     renewKey: (): Promise<LumeSettings> => ipcRenderer.invoke(CHANNELS.lumeRenewKey),
+  },
+  /** Accesso dal telefono (app Android) attraverso Tailscale. */
+  mobile: {
+    status: (): Promise<MobileStatus> => ipcRenderer.invoke(CHANNELS.mobileStatus),
+    setEnabled: (enabled: boolean): Promise<MobileStatus> =>
+      ipcRenderer.invoke(CHANNELS.mobileSet, enabled),
+    startPairing: (): Promise<MobilePairing> => ipcRenderer.invoke(CHANNELS.mobilePair),
+    removeDevice: (id: string): Promise<MobileStatus> =>
+      ipcRenderer.invoke(CHANNELS.mobileRemove, id),
   },
   /** Riavvia Prisma (cambio tra dati sul computer e server remoto). */
   restart: (): Promise<void> => ipcRenderer.invoke(CHANNELS.restartApp),

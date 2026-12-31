@@ -21,6 +21,7 @@ Monorepo pnpm, TypeScript ovunque (Node ≥ 22).
 | -------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | `apps/server`        | Fastify sulla VPS: API, scheduler, token OAuth, chiamate alle piattaforme e all'LLM, metriche                    |
 | `apps/desktop`       | Electron + React + Vite: Idee, Studio, Calendario, Coda, editor. Il main process lancia FFmpeg/Whisper/FilmCraft |
+| `apps/mobile`        | App Android (Capacitor): la stessa interfaccia del desktop, collegata alla Prisma sul PC (vedi «App Android»)    |
 | `packages/shared`    | Schemi Zod, enum, tipi DTO e transizioni di stato condivisi                                                      |
 | `packages/templates` | Template HTML/CSS per caroselli: `renderSlideHtml` (funzione pura, 1080×1350)                                    |
 | `design/mockup`      | Mockup grafico di riferimento (sorgenti `.dc.html` + `tokens.css`)                                               |
@@ -683,10 +684,45 @@ Verificato sulla documentazione ufficiale (novembre 2026). Ogni utente crea le s
   approvata non si modifica da qui. Un test fissa l'elenco completo.
 - `jobs.ts`: Lume abbandona una chiamata dopo 2 minuti, le CLI possono metterne 5. Dopo 90 s si risponde «in corso», il
   lavoro continua e si segue con `stato_prisma`; la stessa richiesta ripetuta non parte due volte.
-- Desktop: `main/lume-server.ts` ascolta su `127.0.0.1:47616` e inoltra solo `POST /mcp` a chi ha la chiave;
+- Desktop: `main/lume-server.ts` ascolta su `127.0.0.1:47618` (47616 e 47617 sono dell'app Android) e inoltra solo `POST /mcp` a chi ha la chiave;
   `main/lume.ts` tiene stato e chiave (cifrata con `safeStorage`) in `userData/lume.json`. Spento per default. La chiave non
   arriva al renderer: «Copia la chiave» la mette negli appunti dal main.
 - Provato nell'app vera (dati a parte, AI finta) con il client MCP di Lume.
+
+## App Android (`apps/mobile`)
+
+Scelta confermata il 31 dicembre 2026: il telefono è una seconda finestra sulla Prisma del PC, raggiunta con
+**Tailscale**. Dati, AI, scheduler e file restano sul PC: a PC spento il telefono non lavora.
+
+- **Accesso dal PC** (`apps/desktop/src/main/mobile/`, solo con i dati sul computer, spento finché non lo si attiva):
+  - `gateway.ts`: server HTTP su `127.0.0.1:47616`, mai sulla rete. `POST /telefono/collega` scambia il codice del QR
+    con il token del telefono; il resto vuole `Authorization: Bearer` e passa a `core.request`. Le rotte con segreti o
+    login (`isDesktopOnlyRequest` in shared: chiavi AI, app delle piattaforme, Pixabay, collegamento del blog, OAuth)
+    rispondono 403 `solo_dal_pc`.
+  - `devices.ts` (`userData/telefoni.json`): un token casuale per telefono, salvato solo come sha256; codice del QR
+    valido 5 minuti e una volta sola; «Scollega» lo revoca subito.
+  - `tailscale.ts`: `tailscale serve --bg --https=47617` (porta di Prisma, per non toccare altri servizi dell'utente) pubblica il gateway in https solo nella rete Tailscale
+    dell'utente (mai Funnel). Il certificato rende pubblico il nome del PC nei registri dei certificati, perciò lo attiva
+    l'utente con il pulsante. Se l'https della rete non è attivo, `consentUrl` è la pagina dove abilitarlo.
+  - **Impostazioni › Telefono** (`MobileAccessSection`): attiva/spegni, QR (`uqr`, disegnato in SVG), telefoni collegati.
+- **App** (Capacitor 9, `io.github.code965.prisma`, Android 8+): `src/main.tsx` mostra `ConnectScreen` (QR, collegamento
+  incollato, oppure indirizzo e token di un server remoto) o la stessa `App` del desktop, importata con `@renderer`.
+  `page.ts` del renderer (font, stili, tema) è comune ai due ingressi.
+  - **Ponte**: `window.prismaMobile` (`services/mobile-app.ts`), mentre `window.prisma` resta assente: così video, export,
+    dettatura e strumenti restano spenti come nel browser. Una funzione nuova che cerca `window.prisma` sul telefono
+    non c'è.
+  - `PrismaConnectionPlugin.java` fa le richieste dal codice nativo (niente CORS, nessun rinvio seguito, solo https salvo
+    localhost). Il token è cifrato con l'Android Keystore (`ConnectionStore.java`) e non arriva mai alla pagina.
+  - `ACCESS_LOCAL_NETWORK` (Android 17) si chiede solo se il PC non risponde: la documentazione non dice se gli indirizzi
+    Tailscale contano come rete locale.
+- **Schermo stretto**: `@media (max-width: 760px)` nei CSS Modules e `useIsCompact()`; la finestra desktop è sempre più
+  larga. Barra in alto con menu, `BottomNav`, settimana in elenco (`AgendaList`) e «Programma»/«Sposta» toccando
+  (`TouchPlanner`, logica in `services/touch-planning.ts`): solo variant `approvato` o uscite `programmato`.
+- **APK**: `pnpm --filter @prisma-app/mobile apk` (`--debug` per le prove) → `apps/mobile/release/Prisma.apk`. Trova da
+  sé SDK e JDK 21 (`ANDROID_HOME`, `JAVA_HOME` se impostati). Versione da `apps/mobile/package.json`. Chiave di firma in
+  `~/.prisma-android`, creata la prima volta: mai nel repository; persa quella, gli aggiornamenti non si installano.
+  La cartella `android/` è nel repository, le parti copiate da `cap sync` no.
+- Prova nel browser: `dev:web` con la finestra a 390 px (senza `window.prismaMobile`).
 
 ## Installazione, intro e aggiornamenti (desktop)
 
@@ -1487,6 +1523,13 @@ part=snippet,statistics,contentDetails`. Costo 1 unità ciascuna: un aggiornamen
 Fase 8 completata. Da provare con dati veri: l'AI vera sul piano (quanto spesso le regole su giorni, settimane e
 numeri la fanno ritentare), la qualità delle idee con radar, concorrenti e metriche reali, e la revisione su un mese
 intero con le metriche raccolte.
+
+### Fase 9 — App Android
+
+- [x] 9a. Primo APK: collegamento con QR e Tailscale, idea → bozze → approvazione → calendario e coda, Dashboard
+- [ ] 9b. Le altre schermate sul telefono: caroselli ed export, Analytics, Trend, Concorrenti, Piano, Template, dettatura
+- [ ] 9c. Video dal telefono, elaborati dal PC
+- [ ] 9d. Registrazione, notifiche e aggiornamenti dell'APK
 
 ### Fase 2 — Template e caroselli, brand kit, storage R2, Instagram
 

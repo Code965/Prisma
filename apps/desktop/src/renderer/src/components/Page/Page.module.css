@@ -59,3 +59,9 @@
   align-items: center;
   gap: 8px;
 }
+
+@media (max-width: 760px) {
+  .page {
+    padding: 16px 14px 24px;
+  }
+}

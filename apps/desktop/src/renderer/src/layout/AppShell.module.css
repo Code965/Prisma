@@ -21,3 +21,108 @@
   flex-direction: column;
   overflow-y: auto;
 }
+
+/* --- Telefono: barra in alto, menu a comparsa e navigazione in basso ----------------------- */
+
+@media (max-width: 760px) {
+  .shell {
+    height: 100dvh;
+    flex-direction: column;
+  }
+}
+
+.topBar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: env(safe-area-inset-top, 0) 8px 0;
+  background: var(--side);
+  border-bottom: 1px solid var(--line);
+}
+
+.menuButton {
+  width: 48px;
+  height: 48px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.topTitle {
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: color-mix(in srgb, var(--primary) 45%, transparent);
+}
+
+:global(.th-dark) .backdrop {
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+}
+
+.drawer {
+  width: fit-content;
+  height: 100%;
+  box-sizing: border-box;
+  padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0);
+  overflow-y: auto;
+  background: var(--side);
+}
+
+.bottomNav {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding-bottom: env(safe-area-inset-bottom, 0);
+  background: var(--side);
+  border-top: 1px solid var(--line);
+}
+
+.tab {
+  min-height: 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.tabOn {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.tabIcon {
+  position: relative;
+  display: flex;
+}
+
+.badge {
+  position: absolute;
+  top: -5px;
+  left: 14px;
+  min-width: 16px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  border-radius: 99px;
+  background: var(--primary);
+  color: var(--onPrimary);
+  font-size: 10px;
+  line-height: 16px;
+  text-align: center;
+}

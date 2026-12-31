@@ -6,7 +6,7 @@ import type { ApiResponse } from './ipc-contract.js';
  * Ingresso di Lume: un piccolo server HTTP che ascolta solo su 127.0.0.1 e inoltra soltanto
  * `POST /mcp`, con una chiave sua. Nessun'altra rotta di Prisma è raggiungibile da qui.
  */
-export const LUME_PORT = 47616;
+export const LUME_PORT = 47618;
 export const LUME_PATH = '/mcp';
 const MAX_BODY_BYTES = 256 * 1024;
 

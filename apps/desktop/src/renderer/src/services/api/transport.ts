@@ -9,6 +9,7 @@ export interface RawResponse {
 /**
  * Come arrivano le richieste al server:
  * - in Electron passano dal main process (`window.prisma.request`), che aggiunge il token;
+ * - nell'app Android passano dal codice nativo (`window.prismaMobile`), che fa lo stesso;
  * - nell'anteprima nel browser passano dal proxy `/api` di Vite, che fa lo stesso lato Node.
  */
 export async function sendRequest(
@@ -16,7 +17,8 @@ export async function sendRequest(
   path: string,
   body?: unknown,
 ): Promise<RawResponse> {
-  if (window.prisma) return window.prisma.request({ method, path, body });
+  const app = window.prisma ?? window.prismaMobile;
+  if (app) return app.request({ method, path, body });
 
   try {
     const response = await fetch(`/api${path}`, {

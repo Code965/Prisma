@@ -1,4 +1,5 @@
 import { PLATFORM_LABELS, STATUS_DISPLAY, type Content } from '@prisma-app/shared';
+import { Fragment, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '../../components/Button/Button';
 import { PlatformIcon } from '../../components/PlatformIcon/PlatformIcon';
@@ -11,6 +12,8 @@ interface PlanningPanelProps {
   movesAvailable: number;
   applying: boolean;
   onApplyRecommended: () => void;
+  /** Sul telefono: comandi per programmare o spostare ogni uscita. */
+  planner?: (row: PlanningRow) => ReactNode;
 }
 
 /** "Pianificazione multipiattaforma" (V3Calendario): un contenuto, un'uscita per piattaforma. */
@@ -20,6 +23,7 @@ export function PlanningPanel({
   movesAvailable,
   applying,
   onApplyRecommended,
+  planner,
 }: PlanningPanelProps) {
   return (
     <section aria-labelledby="h-multi" className={styles.sideSection}>
@@ -52,24 +56,29 @@ export function PlanningPanel({
           {rows.map((row) => {
             const status = STATUS_DISPLAY[row.status];
             return (
-              <div key={row.variant.id} className={styles.groupRow}>
-                <PlatformIcon platform={row.variant.platform} size={28} />
-                <div className={styles.groupText}>
-                  <span className={styles.groupName}>{PLATFORM_LABELS[row.variant.platform]}</span>
-                  <span className={`${styles.groupWhen} mono`}>{row.when}</span>
-                  <span className={styles.groupRec}>{row.recommendation}</span>
+              <Fragment key={row.variant.id}>
+                <div className={styles.groupRow}>
+                  <PlatformIcon platform={row.variant.platform} size={28} />
+                  <div className={styles.groupText}>
+                    <span className={styles.groupName}>
+                      {PLATFORM_LABELS[row.variant.platform]}
+                    </span>
+                    <span className={`${styles.groupWhen} mono`}>{row.when}</span>
+                    <span className={styles.groupRec}>{row.recommendation}</span>
+                  </div>
+                  <span
+                    className={styles.statusChip}
+                    style={{
+                      background: `var(--s-${status.token}Bg)`,
+                      color: `var(--s-${status.token})`,
+                    }}
+                  >
+                    <span className={styles.dot} />
+                    {status.label}
+                  </span>
                 </div>
-                <span
-                  className={styles.statusChip}
-                  style={{
-                    background: `var(--s-${status.token}Bg)`,
-                    color: `var(--s-${status.token})`,
-                  }}
-                >
-                  <span className={styles.dot} />
-                  {status.label}
-                </span>
-              </div>
+                {planner?.(row)}
+              </Fragment>
             );
           })}
         </div>
