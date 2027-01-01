@@ -18,6 +18,7 @@ import {
   useSaveVariant,
   type DraftValues,
 } from '../../hooks/useStudio';
+import { useIsCompact } from '../../hooks/useIsCompact';
 import { useCreateVideo } from '../../hooks/useVideo';
 import { errorMessage } from '../../services/api/client';
 import { isCarouselPlatform } from '../../services/carousel';
@@ -47,6 +48,7 @@ export function StudioBody({
 }: StudioBodyProps) {
   const { brand } = useBrand();
   const navigate = useNavigate();
+  const compact = useIsCompact();
   const createVideo = useCreateVideo();
   const saved: DraftValues = { body: variant.body, metadata: variant.metadata };
   const [draft, setDraft] = useState<DraftValues>(saved);
@@ -66,6 +68,44 @@ export function StudioBody({
       return;
     onSelectPlatform(platform);
   }
+
+  // Salva e approva: sotto i campi sul computer, sempre in vista in basso sul telefono.
+  const actionBar = (
+    <>
+      <div className={styles.footer}>
+        {readOnly ? (
+          <p className={styles.note}>
+            Bozza in coda o già pubblicata: per modificarla annulla prima la programmazione.
+          </p>
+        ) : (
+          <>
+            <Button
+              variant="secondary"
+              disabled={!dirty || busy}
+              onClick={() => save.mutate({ variant, draft })}
+            >
+              {save.isPending ? 'Salvo…' : 'Salva bozza'}
+            </Button>
+            {steps.length > 0 ? (
+              <Button
+                disabled={busy || !draft.body.trim()}
+                onClick={() => approve.mutate({ variant, draft, dirty })}
+              >
+                {approve.isPending ? 'Approvo…' : `Approva ${label}`}
+              </Button>
+            ) : variant.status === 'approvato' ? (
+              <span className={styles.approved}>Approvata: pronta da pianificare</span>
+            ) : null}
+          </>
+        )}
+      </div>
+      {save.error || approve.error || pickImages.error ? (
+        <p role="alert" className={styles.error}>
+          {errorMessage(save.error ?? approve.error ?? pickImages.error)}
+        </p>
+      ) : null}
+    </>
+  );
 
   return (
     <div className={styles.layout}>
@@ -104,7 +144,7 @@ export function StudioBody({
               >
                 <PlatformIcon platform={v.platform} size={22} />
                 {PLATFORM_LABELS[v.platform]}
-                <StatusPill status={v.status} />
+                <StatusPill status={v.status} short={compact} />
               </button>
             );
           })}
@@ -189,40 +229,10 @@ export function StudioBody({
               </div>
             )}
 
-            <div className={styles.footer}>
-              {readOnly ? (
-                <p className={styles.note}>
-                  Bozza in coda o già pubblicata: per modificarla annulla prima la programmazione.
-                </p>
-              ) : (
-                <>
-                  <Button
-                    variant="secondary"
-                    disabled={!dirty || busy}
-                    onClick={() => save.mutate({ variant, draft })}
-                  >
-                    {save.isPending ? 'Salvo…' : 'Salva bozza'}
-                  </Button>
-                  {steps.length > 0 ? (
-                    <Button
-                      disabled={busy || !draft.body.trim()}
-                      onClick={() => approve.mutate({ variant, draft, dirty })}
-                    >
-                      {approve.isPending ? 'Approvo…' : `Approva ${label}`}
-                    </Button>
-                  ) : variant.status === 'approvato' ? (
-                    <span className={styles.approved}>Approvata: pronta da pianificare</span>
-                  ) : null}
-                </>
-              )}
-            </div>
-            {save.error || approve.error || pickImages.error ? (
-              <p role="alert" className={styles.error}>
-                {errorMessage(save.error ?? approve.error ?? pickImages.error)}
-              </p>
-            ) : null}
+            {!compact && actionBar}
           </section>
         </div>
+        {compact && <div className={styles.stickyBar}>{actionBar}</div>}
       </Page>
 
       <ChatPanel
