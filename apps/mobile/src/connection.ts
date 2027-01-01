@@ -17,6 +17,15 @@ export interface ConnectionPlugin {
 
 export const connection = registerPlugin<ConnectionPlugin>('PrismaConnection');
 
+const unreachable = (message: string) => ({
+  status: 0,
+  body: { error: 'server_non_raggiungibile', message },
+});
+
+/** Gli errori di Prisma hanno sempre un messaggio, quelli di Tailscale no. */
+const hasMessage = (body: unknown) =>
+  typeof body === 'object' && body !== null && 'message' in body;
+
 export function createMobileApi(
   plugin: ConnectionPlugin,
   serverUrl: string,
@@ -31,19 +40,21 @@ export function createMobileApi(
         ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
       });
       if (reply.status === 0) {
-        return {
-          status: 0,
-          body: {
-            error: 'server_non_raggiungibile',
-            message: 'il PC non risponde. Controlla che sia acceso, con Prisma e Tailscale attivi',
-          },
-        };
+        return unreachable(
+          'il PC non risponde. Controlla che sia acceso, con Prisma e Tailscale attivi',
+        );
       }
+      let data: unknown;
       try {
-        return { status: reply.status, body: reply.body ? JSON.parse(reply.body) : null };
+        data = reply.body ? JSON.parse(reply.body) : null;
       } catch {
-        return { status: reply.status, body: reply.body };
+        data = reply.body;
       }
+      // Tailscale risponde 502 quando il PC è acceso ma Prisma è chiusa.
+      if (reply.status === 502 && !hasMessage(data)) {
+        return unreachable('Prisma non è aperta sul PC. Aprila e riprova');
+      }
+      return { status: reply.status, body: data };
     },
     openExternal: (url) => plugin.openExternal({ url }),
     async disconnect() {

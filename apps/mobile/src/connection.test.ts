@@ -37,11 +37,30 @@ describe('ponte verso Android', () => {
     expect(reply.body).toMatchObject({ error: 'server_non_raggiungibile' });
   });
 
+  it('PC acceso con Prisma chiusa: il 502 vuoto di Tailscale dice di aprirla', async () => {
+    const api = createMobileApi(fakePlugin({ status: 502, body: '' }), 'https://pc', () => {});
+    const reply = await api.request({ method: 'GET', path: '/brands' });
+    expect(reply).toMatchObject({
+      status: 0,
+      body: { message: 'Prisma non è aperta sul PC. Aprila e riprova' },
+    });
+  });
+
+  it('il 502 di un errore dell’AI conserva il suo messaggio', async () => {
+    const body = { error: 'errore_llm', message: 'Il servizio AI non risponde' };
+    const plugin = fakePlugin({ status: 502, body: JSON.stringify(body) });
+    const api = createMobileApi(plugin, 'https://pc', () => {});
+    expect(await api.request({ method: 'POST', path: '/contents/generate' })).toEqual({
+      status: 502,
+      body,
+    });
+  });
+
   it('risposte vuote o non JSON', async () => {
     const empty = createMobileApi(fakePlugin({ status: 204, body: '' }), 'https://pc', () => {});
     expect((await empty.request({ method: 'DELETE', path: '/ideas/1' })).body).toBeNull();
     const text = createMobileApi(
-      fakePlugin({ status: 502, body: '<html>' }),
+      fakePlugin({ status: 500, body: '<html>' }),
       'https://pc',
       () => {},
     );

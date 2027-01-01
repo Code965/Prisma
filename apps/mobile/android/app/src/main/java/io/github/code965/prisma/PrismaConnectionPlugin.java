@@ -225,6 +225,8 @@ public class PrismaConnectionPlugin extends Plugin {
         try {
             return new JSONObject(reply.body).getString("message");
         } catch (Exception error) {
+            // Tailscale risponde 502 senza testo quando Prisma è chiusa.
+            if (reply.status == 502) return "Prisma non è aperta sul PC. Aprila e riprova";
             return "Il server ha risposto con l'errore " + reply.status;
         }
     }
