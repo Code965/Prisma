@@ -1,7 +1,7 @@
 # Blog API di Prisma
 
 Prisma pubblica gli articoli sul tuo blog personale tramite un'API minima che il tuo sito espone.
-Bastano due rotte: qualsiasi backend (Express, Laravel, Django, una funzione serverless…) può
+Bastano due rotte (tre se vuoi anche copertina e foto): qualsiasi backend (Express, Laravel, Django, una funzione serverless…) può
 implementarle in pochi minuti.
 
 Nelle **Impostazioni › Account › Blog** di Prisma inserisci:
@@ -23,6 +23,15 @@ Usata da Prisma per verificare indirizzo e chiave prima di salvarli.
 | `401` / `403`                                  | Chiave rifiutata                    |
 | `503 {"error":"not_configured"}`               | Il sito non ha una chiave impostata |
 
+## `POST {base}/images` (facoltativa)
+
+Salva una foto dell'articolo sul tuo spazio. Prisma la chiama una volta per foto, prima di `/articles`.
+
+- Corpo: `{ "data": "<file in base64>" }`, JPEG, PNG o WebP fino a 3 MB. Controlla il tipo dai primi byte del file.
+- Risposta: `201 { "url": "https://…/foto.jpg" }`, l'indirizzo pubblico della foto.
+- Conviene dare al file un nome ricavato dal contenuto (sha256): Prisma può mandare due volte la stessa foto.
+- `404`, `405` o `501`: il sito non accetta immagini. L'articolo esce lo stesso, senza foto e con un avviso in coda.
+
 ## `POST {base}/articles`
 
 Corpo JSON:
@@ -33,17 +42,20 @@ Corpo JSON:
   "html": "<p>Testo dell'articolo…</p>",
   "idempotencyKey": "9f2c…",
   "description": "Estratto per la meta description (facoltativo)",
-  "tags": ["dotnet", "carriera"]
+  "tags": ["dotnet", "carriera"],
+  "coverUrl": "https://…/foto.jpg"
 }
 ```
 
 - `title`: al massimo 255 caratteri.
 - `html`: già ripulito da Prisma. Contiene solo tag di testo (`p`, `h2`–`h4`, `ul`/`ol`/`li`,
   `blockquote`, `strong`, `em`, `code`, `pre`, `a` con `rel="noopener noreferrer"`), mai script,
-  stili, iframe o immagini. È comunque buona norma ripulirlo anche sul sito.
+  stili o iframe. Le foto sono `figure` con `img` (`src`, `alt`) e `figcaption`, solo con indirizzi restituiti da
+  `/images`. È comunque buona norma ripulirlo anche sul sito.
 - `idempotencyKey`: identifica la pubblicazione. **Il sito deve salvarla con un vincolo di unicità**:
   se arriva una seconda volta (Prisma ritenta dopo un timeout o un errore 5xx), non crea un nuovo
   articolo ma restituisce quello esistente con `duplicate: true`.
+- `coverUrl`: la copertina, restituita da `/images`. Manca se l'articolo non ne ha una.
 - `description` e `tags`: facoltativi, il sito può ignorarli.
 
 Risposte:

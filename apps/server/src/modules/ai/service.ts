@@ -3,6 +3,7 @@ import {
   PLATFORM_LABELS,
   canTransitionVariant,
   defaultFormat,
+  type ArticleImage,
   type ChatMessage,
   type Content,
   type EditVariantRequest,
@@ -41,6 +42,7 @@ import {
   updateVariantIfVersion,
 } from '../variants/repository.js';
 import { applyVariantTransition } from '../variants/transitions.js';
+import type { ArticleImagesService } from './article-images.js';
 import * as chat from './chat-repository.js';
 
 const HISTORY_LIMIT = 10;
@@ -60,6 +62,7 @@ interface AiServiceDeps {
   contents: ContentService;
   /** Regole ed esempi della voce del brand, già formattati per i prompt. */
   voice: (brandId: number) => Promise<string>;
+  articleImages: Pick<ArticleImagesService, 'illustrate'>;
 }
 
 export function createAiService(deps: AiServiceDeps) {
@@ -107,7 +110,11 @@ export function createAiService(deps: AiServiceDeps) {
   }
 
   /** L'articolo del blog è lungo: una chiamata dedicata, con HTML ripulito prima di salvarlo. */
-  async function generateArticle(llm: LlmProvider, brand: BrandVoice, idea: Idea): Promise<Draft> {
+  async function generateArticle(
+    llm: LlmProvider,
+    brand: BrandVoice,
+    idea: Idea,
+  ): Promise<Draft & { images: ArticleImage[] }> {
     const article = await llm.completeJson({
       schema: GeneratedArticleSchema,
       maxTokens: 8192,
@@ -137,6 +144,7 @@ export function createAiService(deps: AiServiceDeps) {
       title: article.title,
       description: article.description,
       firstComment: undefined,
+      images: await deps.articleImages.illustrate(llm, { ...article, body }),
     };
   }
 
@@ -164,7 +172,8 @@ export function createAiService(deps: AiServiceDeps) {
       const id = await insertContent(tx, { brandId: brand.id, ideaId: idea.id, title });
       for (const platform of input.platforms) {
         const draft = drafts.get(platform)!;
-        const metadata = toMetadata(draft);
+        const images = platform === 'blog' ? article?.images : undefined;
+        const metadata = toMetadata(draft, images?.length ? { images } : {});
         const variantId = await insertVariant(tx, {
           contentId: id,
           platform,
@@ -222,10 +231,11 @@ export function createAiService(deps: AiServiceDeps) {
         },
       ],
     });
-    // La chat modifica il testo: copertina e slide del carosello restano quelle salvate.
+    // La chat modifica il testo: copertina, foto e slide del carosello restano quelle salvate.
     const metadata = toMetadata(edited, {
       coverAssetId: row.metadata.coverAssetId,
       carousel: row.metadata.carousel,
+      images: row.metadata.images,
     });
     const body = row.platform === 'blog' ? sanitizeArticleHtml(edited.body) : edited.body;
 

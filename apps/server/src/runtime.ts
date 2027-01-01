@@ -17,6 +17,7 @@ import { tiktokTokenRefresher } from './modules/oauth/tiktok-service.js';
 import { youtubeTokenRefresher } from './modules/oauth/youtube-service.js';
 import { updateAccountTokens } from './modules/social-accounts/repository.js';
 import { createAccessTokenResolver } from './modules/social-accounts/tokens.js';
+import { createStockService } from './modules/stock/service.js';
 import { createBlogAdapter } from './publishers/blog/adapter.js';
 import { createBlogClient } from './publishers/blog/client.js';
 import { createInstagramAdapter } from './publishers/instagram/adapter.js';
@@ -93,12 +94,13 @@ export async function createPrismaRuntime(baseEnv: Env, options: RuntimeOptions 
   // Adapter delle piattaforme: le pubblicazioni di piattaforme senza adapter restano
   // `programmato` e lo scheduler non le tocca.
   const blogClient = createBlogClient();
+  const stock = createStockService({ db, config: { cipher } });
   const publishers = createPublisherRegistry([
     createLinkedInAdapter(linkedinClient, {
       readObject: storage ? (key) => storage.read(key) : null,
     }),
     createInstagramAdapter(instagramClient),
-    createBlogAdapter(blogClient),
+    createBlogAdapter(blogClient, { photo: (id) => stock.downloadPhoto(id) }),
     createYouTubeAdapter(youtubeClient, {
       openObject: storage ? (key, start) => storage.readStream(key, start) : null,
       categoryId: env.YOUTUBE_CATEGORY_ID,

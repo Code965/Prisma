@@ -68,6 +68,7 @@ describe('strumenti per Lume', () => {
         'crea_idea',
         'genera_bozze',
         'modifica_bozza',
+        'scegli_foto',
         'manda_in_revisione',
       ]);
       for (const tool of result.tools) expect(tool.inputSchema.type).toBe('object');

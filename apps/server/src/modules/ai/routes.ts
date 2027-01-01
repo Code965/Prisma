@@ -7,6 +7,7 @@ import {
   AutoEditRequestSchema,
   VideoScriptRequestSchema,
   EnrichRequestSchema,
+  PickArticleImagesSchema,
 } from '@prisma-app/shared';
 import type { FastifyInstance } from 'fastify';
 import { parseId } from '../../http/params.js';
@@ -16,6 +17,7 @@ import type { ShortsAiService } from './shorts.js';
 import type { AutoEditService } from './auto-edit.js';
 import type { VideoScriptService } from './video-script.js';
 import type { EnrichService } from './enrich.js';
+import type { ArticleImagesService } from './article-images.js';
 
 export function aiRoutes(
   app: FastifyInstance,
@@ -25,6 +27,7 @@ export function aiRoutes(
   autoEdit: AutoEditService,
   videoScript: VideoScriptService,
   enrich: EnrichService,
+  articleImages: ArticleImagesService,
 ): void {
   app.post('/contents/generate', async (request, reply) => {
     const content = await ai.generate(GenerateContentSchema.parse(request.body));
@@ -33,6 +36,13 @@ export function aiRoutes(
 
   app.post('/variants/:id/edit', (request) =>
     ai.edit(parseId(request.params), EditVariantRequestSchema.parse(request.body)),
+  );
+
+  app.post('/variants/:id/images/pick', (request) =>
+    articleImages.pick(
+      parseId(request.params),
+      PickArticleImagesSchema.parse(request.body).expectedVersion,
+    ),
   );
 
   app.get('/contents/:id/chat', (request) => ai.chatHistory(parseId(request.params)));

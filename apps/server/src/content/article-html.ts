@@ -3,7 +3,8 @@ import sanitizeHtml from 'sanitize-html';
 /**
  * HTML ammesso negli articoli del blog: struttura e formattazione del testo, link e codice.
  * Niente script, stili, iframe o attributi di evento. Il titolo è un campo a parte, quindi
- * eventuali <h1> diventano <h2>. Le immagini arriveranno con gli asset (fase 2).
+ * eventuali <h1> diventano <h2>. Le foto non stanno nel testo ma nei
+ * metadata (`images`): le inserisce l'adapter del blog quando pubblica.
  */
 const OPTIONS: sanitizeHtml.IOptions = {
   allowedTags: [

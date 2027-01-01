@@ -1,4 +1,4 @@
-import type { Content, Variant, VariantMetadata } from '@prisma-app/shared';
+import type { ArticleImage, Content, Variant, VariantMetadata } from '@prisma-app/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../services/api/endpoints';
 import { approvalSteps } from '../services/studio';
@@ -124,6 +124,44 @@ export function useEditWithAi(contentId: number) {
     onSuccess: (result) => replace(result.variant),
     onSettled: () => client.invalidateQueries({ queryKey: queryKeys.chat(contentId) }),
   });
+}
+
+/** «Scegli le foto» dell'articolo: salva prima le modifiche a mano, poi sceglie l'AI. */
+export function usePickArticleImages(contentId: number) {
+  const replace = useReplaceVariant(contentId);
+  return useMutation({
+    mutationFn: async ({
+      variant,
+      draft,
+      dirty,
+    }: {
+      variant: Variant;
+      draft: DraftValues;
+      dirty: boolean;
+    }) => {
+      let current = variant;
+      if (dirty) {
+        current = await api.saveVariant(current.id, { ...draft, expectedVersion: current.version });
+        replace(current);
+      }
+      return api.pickArticleImages(current.id, current.version);
+    },
+    onSuccess: replace,
+  });
+}
+
+/** Gli indirizzi attuali delle foto: quelli di Pixabay scadono, quindi non si salvano. */
+export function useArticlePhotos(images: readonly ArticleImage[]) {
+  const ids = images.map((image) => image.pixabayId).sort((a, b) => a - b);
+  const query = useQuery({
+    queryKey: ['stock', 'photos', ids] as const,
+    queryFn: () => api.stockPhotos(ids),
+    enabled: ids.length > 0,
+    staleTime: 60 * 60 * 1000,
+    placeholderData: (previous) => previous,
+  });
+  const urls = new Map(query.data?.items.map((item) => [item.id, item]));
+  return { urls, error: query.error, ready: query.isSuccess && !query.isPlaceholderData };
 }
 
 export function useRestoreRevision(contentId: number) {

@@ -14,6 +14,9 @@ export interface BlogRequest {
 export class FakeBlog {
   readonly requests: BlogRequest[] = [];
   readonly articles = new Map<string, number>();
+  /** Foto caricate (base64). `acceptsImages = false`: un sito senza la rotta `/images`. */
+  readonly images: string[] = [];
+  acceptsImages = true;
   apiKey = 'c'.repeat(40);
   failNext: Array<{ status: number; body?: unknown } | 'network'> = [];
 
@@ -35,6 +38,13 @@ export class FakeBlog {
       );
     }
     if (url.endsWith('/health')) return Response.json({ status: 'ok' });
+    if (url.endsWith('/images') && this.acceptsImages) {
+      this.images.push((body as { data: string }).data);
+      return Response.json(
+        { url: `https://foto.sito.test/${this.images.length}.jpg` },
+        { status: 201 },
+      );
+    }
     if (url.endsWith('/articles')) {
       const key = (body as { idempotencyKey: string }).idempotencyKey;
       const existing = this.articles.get(key);

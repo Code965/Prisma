@@ -59,6 +59,10 @@ Le transizioni sono in `packages/shared/src/domain/` (`nextVariantStatus`, `next
 Dall'API l'utente chiede solo `submit`/`approve`/`reject` (più `edit` via PATCH); le altre azioni passano da
 coda e scheduler. Modifiche con lock ottimistico (`expectedVersion`). Date nei DTO: ISO 8601 con offset obbligatorio.
 
+- **Foto degli articoli** (`modules/ai/article-images.ts`): l'AI decide cosa cercare, Pixabay dà le foto. In
+  `metadata.images` si salva il numero della foto e la sezione (0 copertina, n = n-esimo `<h2>`), mai l'indirizzo, che
+  scade dopo 24 ore. L'adapter del blog le scarica, le carica sul sito (`POST /images`) e le mette nell'HTML.
+
 ## Grafica
 
 L'interfaccia desktop riproduce fedelmente `design/mockup`:

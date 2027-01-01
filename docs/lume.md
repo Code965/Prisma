@@ -12,6 +12,7 @@ pubblicare ed eliminare restano all'utente**: per quelle azioni non esiste nessu
 | `crea_idea`          | salva un'idea                                                    | sì               |
 | `genera_bozze`       | fa scrivere le bozze all'AI scelta in Prisma                     | sì               |
 | `modifica_bozza`     | fa correggere una bozza non ancora approvata                     | sì               |
+| `scegli_foto`        | sceglie da Pixabay copertina e foto di un articolo del blog      | sì               |
 | `manda_in_revisione` | segna una bozza come da approvare                                | sì               |
 
 ## In Prisma

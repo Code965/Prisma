@@ -12,7 +12,12 @@ import { Page } from '../../components/Page/Page';
 import { PlatformIcon } from '../../components/PlatformIcon/PlatformIcon';
 import { StatusPill } from '../../components/StatusPill/StatusPill';
 import { useBrand } from '../../hooks/brand';
-import { useApproveVariant, useSaveVariant, type DraftValues } from '../../hooks/useStudio';
+import {
+  useApproveVariant,
+  usePickArticleImages,
+  useSaveVariant,
+  type DraftValues,
+} from '../../hooks/useStudio';
 import { useCreateVideo } from '../../hooks/useVideo';
 import { errorMessage } from '../../services/api/client';
 import { isCarouselPlatform } from '../../services/carousel';
@@ -49,10 +54,11 @@ export function StudioBody({
   const readOnly = isReadOnly(variant.status);
   const save = useSaveVariant(content.id);
   const approve = useApproveVariant(content.id);
+  const pickImages = usePickArticleImages(content.id);
   const steps = approvalSteps(variant.status, dirty);
   const label = PLATFORM_LABELS[variant.platform];
   const anyApproved = variants.some((v) => v.status === 'approvato');
-  const busy = save.isPending || approve.isPending;
+  const busy = save.isPending || approve.isPending || pickImages.isPending;
 
   function selectTab(platform: Platform) {
     if (platform === variant.platform) return;
@@ -120,6 +126,8 @@ export function StudioBody({
               draft={draft}
               readOnly={readOnly}
               onChange={setDraft}
+              onPickImages={() => pickImages.mutate({ variant, draft, dirty })}
+              pickingImages={pickImages.isPending}
             />
 
             {isCarouselPlatform(variant.platform) && (
@@ -208,9 +216,9 @@ export function StudioBody({
                 </>
               )}
             </div>
-            {save.error || approve.error ? (
+            {save.error || approve.error || pickImages.error ? (
               <p role="alert" className={styles.error}>
-                {errorMessage(save.error ?? approve.error)}
+                {errorMessage(save.error ?? approve.error ?? pickImages.error)}
               </p>
             ) : null}
           </section>

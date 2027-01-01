@@ -141,6 +141,8 @@ export const api = {
     }),
   editWithAi: (variantId: number, input: EditVariantRequest) =>
     apiRequest('POST', `/variants/${variantId}/edit`, EditVariantResultSchema, input),
+  pickArticleImages: (variantId: number, expectedVersion: number) =>
+    apiRequest('POST', `/variants/${variantId}/images/pick`, VariantSchema, { expectedVersion }),
   chat: (contentId: number) =>
     apiRequest('GET', `/contents/${contentId}/chat`, z.array(ChatMessageSchema)),
 
@@ -246,6 +248,8 @@ export const api = {
   stockStatus: () => apiRequest('GET', '/stock/status', StockStatusSchema),
   saveStockKey: (apiKey: string) => apiRequest('PUT', '/stock/key', StockStatusSchema, { apiKey }),
   removeStockKey: () => apiRequest('DELETE', '/stock/key', StockStatusSchema),
+  stockPhotos: (ids: readonly number[]) =>
+    apiRequest('GET', `/stock/photos?ids=${ids.join(',')}`, StockSearchResultSchema),
   stockSearch: (query: StockSearchQuery) => {
     const params = new URLSearchParams(
       Object.entries(query).map(([key, value]) => [key, String(value)]),

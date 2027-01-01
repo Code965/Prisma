@@ -1,5 +1,10 @@
-import type { VariantMetadata } from '@prisma-app/shared';
-import { createElement, type ReactNode, useMemo } from 'react';
+import {
+  COVER_SECTION,
+  effectiveSection,
+  type ArticleImage,
+  type VariantMetadata,
+} from '@prisma-app/shared';
+import { createElement, Fragment, type ReactNode, useMemo } from 'react';
 import {
   type ArticleNode,
   articleDate,
@@ -8,6 +13,7 @@ import {
   readingMinutes,
   readingTimeLabel,
 } from '../../services/article-preview';
+import { useArticlePhotos } from '../../hooks/useStudio';
 import styles from './BlogPreview.module.css';
 
 interface BlogPreviewProps {
@@ -25,6 +31,19 @@ interface BlogPreviewProps {
 export function BlogPreview({ body, metadata, author, date }: BlogPreviewProps) {
   const nodes = useMemo(() => parseArticle(body), [body]);
   const minutes = readingMinutes(articleText(nodes));
+  const images = metadata.images ?? [];
+  const { urls } = useArticlePhotos(images);
+  const cover = images.find((image) => image.section === COVER_SECTION);
+  const sections = nodes.filter((node) => node.kind === 'element' && node.tag === 'h2').length;
+  const figures = (section: number) =>
+    images
+      .filter(
+        (image) =>
+          image.section !== COVER_SECTION && effectiveSection(image.section, sections) === section,
+      )
+      .map((image) => (
+        <Figure key={image.pixabayId} image={image} url={urls.get(image.pixabayId)?.downloadUrl} />
+      ));
 
   return (
     <article className={styles.page}>
@@ -33,8 +52,14 @@ export function BlogPreview({ body, metadata, author, date }: BlogPreviewProps) 
       </p>
       <h1 className={styles.title}>{metadata.title || 'Titolo dell’articolo'}</h1>
       <p className={styles.author}>{author}</p>
+      {cover && <Photo image={cover} url={urls.get(cover.pixabayId)?.downloadUrl} cover />}
       <div className={styles.body}>
-        {nodes.length > 0 ? renderNodes(nodes) : <p>Il testo dell’articolo apparirà qui.</p>}
+        {nodes.length > 0 ? (
+          renderArticle(nodes, figures)
+        ) : (
+          <p>Il testo dell’articolo apparirà qui.</p>
+        )}
+        {sections === 0 && figures(0)}
       </div>
       {metadata.description && (
         <p className={styles.snippet}>
@@ -43,6 +68,45 @@ export function BlogPreview({ body, metadata, author, date }: BlogPreviewProps) 
         </p>
       )}
     </article>
+  );
+}
+
+/** Il testo con le foto sotto i titoli, come `placeInArticle` quando si pubblica. */
+function renderArticle(nodes: ArticleNode[], figures: (section: number) => ReactNode): ReactNode {
+  let section = 0;
+  return nodes.map((node, index) => {
+    const [rendered] = renderNodes([node]);
+    const heading = node.kind === 'element' && node.tag === 'h2';
+    return (
+      <Fragment key={index}>
+        {rendered}
+        {heading && figures(++section)}
+      </Fragment>
+    );
+  });
+}
+
+interface PhotoProps {
+  image: ArticleImage;
+  url: string | undefined;
+  cover?: boolean;
+}
+
+function Photo({ image, url, cover }: PhotoProps) {
+  const className = `${styles.photo} ${cover ? styles.cover : ''}`;
+  return url ? (
+    <img className={className} src={url} alt={image.alt} />
+  ) : (
+    <span className={`${className} ${styles.photoMissing}`}>{image.alt || 'Foto'}</span>
+  );
+}
+
+function Figure({ image, url }: PhotoProps) {
+  return (
+    <figure className={styles.figure}>
+      <Photo image={image} url={url} />
+      <figcaption>{image.user ? `Foto di ${image.user} da Pixabay` : 'Foto da Pixabay'}</figcaption>
+    </figure>
   );
 }
 

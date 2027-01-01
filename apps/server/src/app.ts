@@ -79,6 +79,7 @@ function registerDomainRoutes(app: FastifyInstance, services: Services): void {
     services.autoEdit,
     services.videoScript,
     services.enrich,
+    services.articleImages,
   );
   oauthRoutes(app, {
     linkedin: services.linkedinOAuth,

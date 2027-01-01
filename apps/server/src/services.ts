@@ -3,6 +3,7 @@ import type { PublisherRegistry } from './publishers/types.js';
 import { createPromptLibrary, type PromptLibrary } from './llm/prompts.js';
 import { isLlmSource, staticLlmSource, type LlmProvider, type LlmSource } from './llm/types.js';
 import { createCarouselAiService } from './modules/ai/carousel.js';
+import { createArticleImagesService } from './modules/ai/article-images.js';
 import { createAiService } from './modules/ai/service.js';
 import { createShortsAiService } from './modules/ai/shorts.js';
 import {
@@ -132,6 +133,9 @@ export function createServices(db: DbExecutor, options: ServiceOptions = {}) {
     youtubeToken: youtubeTokenFor(db, options.accessToken ?? null),
     config: options.competitors ?? null,
   });
+  const variants = createVariantService(db, now);
+  const stock = createStockService({ db, config: options.stock ?? null });
+  const articleImages = createArticleImagesService({ llm, prompts, stock, variants });
   return {
     brands,
     brandKit,
@@ -140,12 +144,13 @@ export function createServices(db: DbExecutor, options: ServiceOptions = {}) {
     ideas,
     accounts,
     contents,
-    variants: createVariantService(db, now),
+    variants,
     analytics,
     postAnalysis,
     aiSettings,
     appCredentials: createAppCredentialsService({ db, config: options.appCredentials ?? null }),
-    stock: createStockService({ db, config: options.stock ?? null }),
+    stock,
+    articleImages,
     insights: createInsightsService({
       db,
       llm,
@@ -202,6 +207,7 @@ export function createServices(db: DbExecutor, options: ServiceOptions = {}) {
       ideas,
       contents,
       voice: brandKit.voicePrompt,
+      articleImages,
     }),
     carouselAi: createCarouselAiService({
       db,

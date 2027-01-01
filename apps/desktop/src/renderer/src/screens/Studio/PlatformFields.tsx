@@ -1,6 +1,7 @@
 import type { Platform, VariantMetadata } from '@prisma-app/shared';
 import type { DraftValues } from '../../hooks/useStudio';
 import { TEXT_LIMITS, charCount, formatCount } from '../../services/studio';
+import { ArticleImages } from './ArticleImages';
 import { HashtagEditor } from './HashtagEditor';
 import styles from './Studio.module.css';
 
@@ -9,10 +10,20 @@ interface PlatformFieldsProps {
   draft: DraftValues;
   readOnly: boolean;
   onChange: (draft: DraftValues) => void;
+  /** «Scegli le foto» dell'articolo del blog con l'AI. */
+  onPickImages: () => void;
+  pickingImages: boolean;
 }
 
 /** Campi specifici per piattaforma (V3Studio): testo, primo commento, titolo, descrizione, hashtag. */
-export function PlatformFields({ platform, draft, readOnly, onChange }: PlatformFieldsProps) {
+export function PlatformFields({
+  platform,
+  draft,
+  readOnly,
+  onChange,
+  onPickImages,
+  pickingImages,
+}: PlatformFieldsProps) {
   const setBody = (body: string) => onChange({ ...draft, body });
   const setMeta = (patch: Partial<VariantMetadata>) =>
     onChange({ ...draft, metadata: { ...draft.metadata, ...patch } });
@@ -117,8 +128,15 @@ export function PlatformFields({ platform, draft, readOnly, onChange }: Platform
           readOnly={readOnly}
           onChange={setBody}
         />
+        <ArticleImages
+          body={draft.body}
+          images={draft.metadata.images ?? []}
+          readOnly={readOnly}
+          onPick={onPickImages}
+          picking={pickingImages}
+          onChange={(images) => setMeta({ images: images.length > 0 ? images : undefined })}
+        />
         {hashtags}
-        <PhaseNote text="Immagine di copertina: arriva con la fase 2." />
       </div>
     );
   }

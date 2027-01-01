@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ArticleImagesSchema } from './article-images.js';
 import { CarouselSchema } from './carousel.js';
 import { IdSchema, InstantSchema, TimestampsSchema } from './common.js';
 import { PlatformSchema, VariantFormatSchema } from '../domain/platforms.js';
@@ -17,6 +18,8 @@ export const VariantMetadataSchema = z.object({
   description: z.string().optional(),
   firstComment: z.string().optional(),
   coverAssetId: IdSchema.optional(),
+  /** Copertina e foto dell'articolo (blog). */
+  images: ArticleImagesSchema.optional(),
   /** Slide del carosello (formato `carosello`), modificate nell'editor carosello. */
   carousel: CarouselSchema.optional(),
 });

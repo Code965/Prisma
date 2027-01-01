@@ -1,4 +1,5 @@
 import {
+  COVER_SECTION,
   IDEA_STATUSES,
   PLATFORMS,
   VARIANT_STATUSES,
@@ -21,7 +22,7 @@ import { defineTool, type McpTool } from './mcp.js';
  */
 type LumeServices = Pick<
   Services,
-  'brands' | 'ideas' | 'contents' | 'variants' | 'publications' | 'ai'
+  'brands' | 'ideas' | 'contents' | 'variants' | 'publications' | 'ai' | 'articleImages' | 'stock'
 >;
 
 const APPROVAL = 'Le bozze le approva e le programma solo l’utente, in Prisma.';
@@ -39,7 +40,7 @@ const platforms = z
   .refine((list) => new Set(list).size === list.length, 'Piattaforme duplicate');
 
 export function createLumeTools(services: LumeServices, jobs: Jobs = createJobs()): McpTool[] {
-  const { brands, ideas, contents, variants, publications, ai } = services;
+  const { brands, ideas, contents, variants, publications, ai, articleImages, stock } = services;
 
   async function chooseBrand(name: string | undefined): Promise<Brand> {
     const all = await brands.list();
@@ -152,7 +153,7 @@ export function createLumeTools(services: LumeServices, jobs: Jobs = createJobs(
       name: 'genera_bozze',
       title: 'Genera le bozze',
       description:
-        'Da un’idea fa scrivere all’AI di Prisma le bozze per le piattaforme indicate, con la voce del brand. Usa l’AI dell’utente e può richiedere minuti: se risponde «in corso» non ripetere la chiamata, controlla con stato_prisma.',
+        'Da un’idea fa scrivere all’AI di Prisma le bozze per le piattaforme indicate, con la voce del brand; l’articolo del blog ha anche copertina e foto. Usa l’AI dell’utente e può richiedere minuti: se risponde «in corso» non ripetere la chiamata, controlla con stato_prisma.',
       input: z.object({
         ideaId: id,
         piattaforme: platforms.min(1),
@@ -170,7 +171,14 @@ export function createLumeTools(services: LumeServices, jobs: Jobs = createJobs(
           return ai.generate({ ideaId, platforms: piattaforme });
         });
         if (!outcome.finished) return stillRunning(job);
-        return { ...contentDetail(outcome.result), nota: APPROVAL };
+        const withoutPhotos = outcome.result.variants.some(
+          (variant) => variant.platform === 'blog' && !variant.metadata.images?.length,
+        );
+        return {
+          ...contentDetail(outcome.result),
+          ...(withoutPhotos ? { foto: await photosHint() } : {}),
+          nota: APPROVAL,
+        };
       },
     }),
     defineTool({
@@ -181,13 +189,7 @@ export function createLumeTools(services: LumeServices, jobs: Jobs = createJobs(
       input: z.object({ bozzaId: id, istruzione: z.string().trim().min(1).max(2000) }),
       readOnly: false,
       async run({ bozzaId, istruzione }) {
-        const draft = await variants.get(bozzaId);
-        // Una modifica annullerebbe l'approvazione, che è dell'utente.
-        if (draft.status !== 'bozza' && draft.status !== 'da_approvare') {
-          throw new BusinessRuleError(
-            `La bozza ${bozzaId} è in stato «${draft.status}»: la può cambiare solo l’utente in Prisma`,
-          );
-        }
+        const draft = await editableDraft(bozzaId);
         const job = `modifica della bozza ${bozzaId}`;
         if (jobs.isRunning(job)) return stillRunning(job);
         const outcome = await jobs.run(job, () =>
@@ -195,6 +197,21 @@ export function createLumeTools(services: LumeServices, jobs: Jobs = createJobs(
         );
         if (!outcome.finished) return stillRunning(job);
         return { risposta: outcome.result.reply, bozza: variantDetail(outcome.result.variant) };
+      },
+    }),
+    defineTool({
+      name: 'scegli_foto',
+      title: 'Scegli le foto di un articolo',
+      description:
+        'Sceglie da Pixabay la copertina e le foto nel testo per una bozza del blog, al posto di quelle che ha. Non serve dopo genera_bozze, che le sceglie già.',
+      input: z.object({ bozzaId: id }),
+      readOnly: false,
+      async run({ bozzaId }) {
+        const draft = await editableDraft(bozzaId);
+        const job = `foto della bozza ${bozzaId}`;
+        const outcome = await jobs.run(job, () => articleImages.pick(bozzaId, draft.version));
+        if (!outcome.finished) return stillRunning(job);
+        return { bozza: variantDetail(outcome.result), nota: APPROVAL };
       },
     }),
     defineTool({
@@ -214,6 +231,23 @@ export function createLumeTools(services: LumeServices, jobs: Jobs = createJobs(
       },
     }),
   ];
+
+  /** Una modifica annullerebbe l'approvazione, che è dell'utente: solo bozze non approvate. */
+  async function editableDraft(bozzaId: number): Promise<Variant> {
+    const draft = await variants.get(bozzaId);
+    if (draft.status !== 'bozza' && draft.status !== 'da_approvare') {
+      throw new BusinessRuleError(
+        `La bozza ${bozzaId} è in stato «${draft.status}»: la può cambiare solo l’utente in Prisma`,
+      );
+    }
+    return draft;
+  }
+
+  async function photosHint(): Promise<string> {
+    return (await stock.isConfigured())
+      ? 'L’articolo è senza foto: si può riprovare con scegli_foto.'
+      : 'L’articolo è senza foto: l’utente deve inserire la chiave gratuita di Pixabay in Prisma, Impostazioni › Strumenti video.';
+  }
 
   /** Lume che ripete una chiamata già riuscita non deve riempire Prisma di doppioni. */
   async function assertNoDrafts(idea: Idea, wanted: readonly string[]): Promise<void> {
@@ -280,6 +314,11 @@ const variantDetail = (variant: Variant) => ({
   descrizione: variant.metadata.description,
   hashtag: variant.metadata.hashtags,
   primoCommento: variant.metadata.firstComment,
+  foto: variant.metadata.images?.map((image) => ({
+    dove: image.section === COVER_SECTION ? 'copertina' : `sezione ${image.section}`,
+    descrizione: image.alt,
+    pagina: image.pageUrl,
+  })),
 });
 
 const publicationRow = (publication: PublicationView) => ({

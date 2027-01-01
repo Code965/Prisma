@@ -2,7 +2,8 @@
  * Client della «Blog API» di Prisma: un contratto minimo che qualsiasi sito può implementare
  * (documentato in `docs/blog-api.md`). L'indirizzo base lo sceglie l'utente:
  * - `GET  {base}/health`
- * - `POST {base}/articles` con `{ title, html, idempotencyKey, description?, tags? }`
+ * - `POST {base}/images` con `{ data }` (facoltativa): salva una foto e ne restituisce l'indirizzo
+ * - `POST {base}/articles` con `{ title, html, idempotencyKey, description?, tags?, coverUrl? }`
  * Autenticazione: `Authorization: Bearer <chiave API del sito>`.
  */
 
@@ -15,6 +16,8 @@ export interface BlogArticleRequest {
   /** Estratto per la meta description. */
   description?: string;
   tags?: string[];
+  /** Copertina, caricata prima con `/images`. */
+  coverUrl?: string;
 }
 
 export interface BlogArticleResponse {
@@ -88,6 +91,25 @@ export function createBlogClient(options: { fetch?: FetchFn; timeoutMs?: number 
   return {
     async health(baseUrl: string, apiKey: string): Promise<void> {
       await send(`${baseUrl}/health`, { headers: headers(apiKey) });
+    },
+
+    /** Carica una foto sul sito. null se il sito non accetta immagini (rotta assente o spenta). */
+    async uploadImage(baseUrl: string, apiKey: string, bytes: Buffer): Promise<string | null> {
+      let body: { url?: unknown };
+      try {
+        body = (await send(`${baseUrl}/images`, {
+          method: 'POST',
+          headers: headers(apiKey),
+          body: JSON.stringify({ data: bytes.toString('base64') }),
+        })) as { url?: unknown };
+      } catch (error) {
+        if (error instanceof BlogHttpError && [404, 405, 501].includes(error.status)) return null;
+        throw error;
+      }
+      if (typeof body?.url !== 'string' || !/^https?:\/\/[^\s"'<>]+$/.test(body.url)) {
+        throw new Error('Risposta del sito senza l’indirizzo dell’immagine');
+      }
+      return body.url;
     },
 
     async createArticle(

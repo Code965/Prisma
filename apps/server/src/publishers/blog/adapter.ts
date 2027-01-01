@@ -1,4 +1,4 @@
-import type { Variant } from '@prisma-app/shared';
+import { COVER_SECTION, placeInArticle, type ArticleImage, type Variant } from '@prisma-app/shared';
 import { articleText, wordCount } from '../../content/article-html.js';
 import {
   PublishError,
@@ -23,7 +23,40 @@ const fmt = (n: number) => new Intl.NumberFormat('it-IT', { useGrouping: 'always
  * LinkedIn, ritentare dopo un timeout o un 5xx è sicuro, perché la stessa richiesta non crea
  * mai un secondo articolo.
  */
-export function createBlogAdapter(client: BlogClient): PublisherAdapter {
+export function createBlogAdapter(
+  client: BlogClient,
+  options: { photo?: (pixabayId: number) => Promise<Buffer | null> } = {},
+): PublisherAdapter {
+  /**
+   * Carica le foto sul sito e le mette nell'articolo. Una foto sparita da Pixabay, o un sito che
+   * non accetta immagini, non fermano l'articolo: esce senza, con un avviso. Gli errori di rete sì,
+   * perché al tentativo dopo la foto c'è (e il sito riconosce quelle già caricate).
+   */
+  async function illustrate({ variant, account }: PublishRequest) {
+    const warnings: string[] = [];
+    const figures: { section: number; html: string }[] = [];
+    let coverUrl: string | undefined;
+    const images = options.photo ? (variant.metadata.images ?? []) : [];
+    for (const image of images) {
+      const bytes = await options.photo!(image.pixabayId).catch((error: unknown) => {
+        const detail = error instanceof Error ? error.message : String(error);
+        throw new PublishError(`Foto non scaricata da Pixabay (${detail}), nuovo tentativo`, true);
+      });
+      if (!bytes) {
+        warnings.push(`Una foto non è più su Pixabay: ${image.alt || image.pageUrl}`);
+        continue;
+      }
+      const url = await client.uploadImage(account.externalId, account.accessToken, bytes);
+      if (!url) {
+        warnings.push('Il sito non accetta ancora immagini: articolo pubblicato senza foto');
+        break;
+      }
+      if (image.section === COVER_SECTION) coverUrl = url;
+      else figures.push({ section: image.section, html: figureHtml(image, url) });
+    }
+    return { html: placeInArticle(variant.body, figures), coverUrl, warnings };
+  }
+
   return {
     platform: 'blog',
 
@@ -59,15 +92,26 @@ export function createBlogAdapter(client: BlogClient): PublisherAdapter {
       if (!variant.metadata.description?.trim()) {
         issues.push({ level: 'warning', message: 'Manca l’estratto (meta description)' });
       }
+      const images = variant.metadata.images ?? [];
+      if (images.some((image) => image.section === COVER_SECTION)) {
+        issues.push({
+          level: 'ok',
+          message:
+            images.length > 1 ? `Copertina e ${images.length - 1} foto nel testo` : 'Copertina',
+        });
+      } else {
+        issues.push({ level: 'warning', message: 'Manca la copertina' });
+      }
       return issues;
     },
 
     async publish(request: PublishRequest): Promise<PublishResult> {
       const { variant, account } = request;
       try {
+        const { html, coverUrl, warnings } = await illustrate(request);
         const article = await client.createArticle(account.externalId, account.accessToken, {
           title: variant.metadata.title?.trim() ?? '',
-          html: variant.body,
+          html,
           idempotencyKey: request.idempotencyKey,
           ...(variant.metadata.description?.trim()
             ? { description: variant.metadata.description.trim() }
@@ -75,13 +119,14 @@ export function createBlogAdapter(client: BlogClient): PublisherAdapter {
           ...(variant.metadata.hashtags?.length
             ? { tags: variant.metadata.hashtags.map((tag) => tag.replace(/^#/, '')) }
             : {}),
+          ...(coverUrl ? { coverUrl } : {}),
         });
         return {
           externalId: String(article.id),
           externalUrl: article.url,
           warnings: article.duplicate
             ? ['Articolo già presente sul sito: registrato quello esistente']
-            : [],
+            : warnings,
         };
       } catch (error) {
         throw classifyBlogError(error);
@@ -90,7 +135,16 @@ export function createBlogAdapter(client: BlogClient): PublisherAdapter {
   };
 }
 
+const escapeHtml = (text: string) =>
+  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+function figureHtml(image: ArticleImage, url: string): string {
+  const author = image.user ? `Foto di ${escapeHtml(image.user)} da Pixabay` : 'Foto da Pixabay';
+  return `<figure><img src="${escapeHtml(url)}" alt="${escapeHtml(image.alt)}" /><figcaption><a href="${escapeHtml(image.pageUrl)}" rel="noopener noreferrer">${author}</a></figcaption></figure>`;
+}
+
 export function classifyBlogError(error: unknown): PublishError {
+  if (error instanceof PublishError) return error;
   if (error instanceof BlogHttpError) {
     if (error.status === 401 || error.status === 403) {
       return new PublishError(
