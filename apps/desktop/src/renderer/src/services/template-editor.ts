@@ -150,9 +150,12 @@ export function fitSize(width: number, height: number, max = BACKGROUND_MAX_SIDE
  * Foto di sfondo pronta per il kit: ridotta a 1350 px e salvata in JPEG, abbassando la qualità
  * finché sta nei 600 KB (le foto del telefono pesano molto di più).
  */
-export async function prepareBackgroundImage(file: Blob): Promise<string> {
+export async function prepareBackgroundImage(
+  file: Blob,
+  maxSide = BACKGROUND_MAX_SIDE,
+): Promise<string> {
   const bitmap = await createImageBitmap(file);
-  const size = fitSize(bitmap.width, bitmap.height);
+  const size = fitSize(bitmap.width, bitmap.height, maxSide);
   const canvas = document.createElement('canvas');
   canvas.width = size.width;
   canvas.height = size.height;

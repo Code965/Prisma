@@ -545,6 +545,25 @@ Scelte (proposte e confermate): schermo e webcam in due file separati, layout sc
   1920×1080, 5 s registrati, salvati in 2 s, progetto con webcam e schermo (sfasatura 13 ms) e layout «Diviso»,
   export 1080×1920 uguale all'anteprima, nessun errore in console.
 
+### Sfondo della webcam in «Registra» (6g)
+
+- **Scelta** (`screens/Registra/BackgroundPicker.tsx`, `services/camera-background.ts`, pura e testata): nessuno, «Sfoca
+  poco», «Sfoca tanto», quattro sfondi pronti disegnati (`PRESET_INFO`) o una foto propria (ridotta a 1920 px, ≤ 600 KB);
+  salvata in `localStorage` (`prisma.registra.sfondo`).
+- **Dal vivo** (`services/camera-effect.ts`): MediaPipe `ImageSegmenter` sulla CPU con il modello
+  `assets/models/selfie_segmenter_landscape.tflite` (250 KB, da
+  `storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter_landscape/float16/latest/`, sha256
+  `490e9ea7…`, ingresso 256×144) separa la persona; ogni fotogramma della webcam esce già composto, per anteprima e
+  registrazione. Il file registrato non contiene mai la stanza: non si può togliere lo sfondo dopo.
+- **Mai la stanza per errore**: finché lo sfondo non è pronto, o se si interrompe, non esce nessun fotogramma e
+  `camera` in `useRecording` è null. Mentre si registra si cambia sfondo, ma non da o verso «Nessuno».
+- I fotogrammi passano da `MediaStreamTrackProcessor`/`MediaStreamTrackGenerator` (solo Chromium), non da
+  `requestAnimationFrame`, che si ferma a finestra coperta. Durante la registrazione il main spegne
+  `backgroundThrottling` (`onActive`); se la ricerca della persona è lenta si fa un fotogramma sì e uno no.
+- Provato nell'app vera (dati a parte, webcam finta di Chromium con un fotogramma vero in 1080p): 29–30 fps registrando
+  con la finestra visibile, 22 a icona; sfondo cambiato durante la registrazione e MP4 salvato. La sedia alta può essere
+  presa per la persona e vicino al viso può restare un filo di stanza.
+
 ### «Crea video dall'idea» (6c)
 
 - **Copione** (`POST /video/script` con `ideaId` o `variantId`, `modules/ai/video-script.ts`,
@@ -1308,6 +1327,7 @@ PC con le proprie chiavi e app sviluppatore; licenza AGPL-3.0; repository pubbli
 - [x] 6d. B-roll (cartella dell'utente e Pixabay) e schede di testo in sovrimpressione
 - [x] 6e. Inquadratura che segue il volto (MediaPipe sul computer, camera morbida)
 - [x] 6f. Registrazione nell'app (webcam, microfono, schermo) e layout (tu, schermo, angolo, diviso)
+- [x] 6g. Sfondo della webcam dal vivo: sfocatura, sfondi pronti o una foto
 
 ### Fase 7 — Template personalizzabili
 

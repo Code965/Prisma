@@ -235,6 +235,13 @@ void app.whenReady().then(async () => {
     run: runProcess,
     probe: probeVideo,
     emit: emitProgress,
+    // Mentre si registra lo schermo la finestra è coperta: senza questo Chromium la rallenta e lo
+    // sfondo della webcam (composto nel renderer) perde fotogrammi.
+    onActive: (active) => {
+      for (const window of BrowserWindow.getAllWindows()) {
+        window.webContents.setBackgroundThrottling(!active);
+      }
+    },
   });
   // Permessi delle pagine (solo webcam, microfono, schermo, appunti) e schermo per getDisplayMedia.
   recording.attach();

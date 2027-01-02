@@ -28,6 +28,8 @@ export const PREFERENCE_KEYS = {
   brand: 'prisma.brand',
   /** Configurazione guidata del primo avvio completata o saltata. */
   setupDone: 'prisma.configurazione',
+  /** Sfondo della webcam in «Registra» (JSON). */
+  cameraBackground: 'prisma.registra.sfondo',
 } as const;
 
 const LEGACY_KEYS: Record<string, string> = {

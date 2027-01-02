@@ -54,6 +54,17 @@
   font-size: 13px;
 }
 
+.preparing {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #d1d5db;
+  font-size: 13px;
+  background: rgba(11, 13, 16, 0.75);
+}
+
 .countdown {
   position: absolute;
   inset: 0;
@@ -167,6 +178,38 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+.source:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.backgrounds {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.sample {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 5px;
+  background: var(--line);
+  color: var(--muted);
+  font-size: 15px;
+  font-style: normal;
+}
+
+.sampleBlur {
+  background: radial-gradient(circle at 50% 60%, var(--muted) 18%, var(--line) 48%);
+}
+
+.sampleBlurStrong {
+  background: radial-gradient(circle at 50% 60%, var(--muted) 0%, var(--line) 85%);
 }
 
 .sourceOn {

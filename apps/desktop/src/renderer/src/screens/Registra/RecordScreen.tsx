@@ -4,8 +4,14 @@ import { Button } from '../../components/Button/Button';
 import { Page } from '../../components/Page/Page';
 import { Panel } from '../../components/Panel/Panel';
 import { useDevices, useRecording } from '../../hooks/useRecording';
+import {
+  loadCameraBackground,
+  saveCameraBackground,
+  type CameraBackground,
+} from '../../services/camera-background';
 import { timerLabel, type RecordingChoice } from '../../services/recorder';
 import { canUseVideo, progressLabel } from '../../services/video';
+import { BackgroundPicker } from './BackgroundPicker';
 import styles from './Registra.module.css';
 
 /**
@@ -36,7 +42,8 @@ function Recorder() {
     micId: picked.micId === undefined ? (devices.mics[0]?.deviceId ?? null) : picked.micId,
     screenId: picked.screenId ?? null,
   };
-  const recording = useRecording(choice);
+  const [background, setBackground] = useState<CameraBackground>(loadCameraBackground);
+  const recording = useRecording(choice, background);
   const busy = recording.phase !== 'pronto';
   const set = (patch: Partial<RecordingChoice>) =>
     setPicked((current) => ({ ...current, ...patch }));
@@ -62,6 +69,11 @@ function Recorder() {
                 mirror
               />
             ) : null}
+            {recording.preparingBackground && (
+              <div className={styles.preparing} role="status">
+                Preparo lo sfondo…
+              </div>
+            )}
             {recording.phase === 'conto' && (
               <div className={styles.countdown}>{recording.countdown}</div>
             )}
@@ -106,7 +118,7 @@ function Recorder() {
                   : progressLabel(recording.saving)}
               </span>
             )}
-            {!recording.ready && recording.phase === 'pronto' && (
+            {!choice.cameraId && !choice.screenId && recording.phase === 'pronto' && (
               <span className={styles.note}>Scegli almeno la webcam o uno schermo</span>
             )}
           </div>
@@ -134,6 +146,16 @@ function Recorder() {
               ))}
             </select>
           </label>
+          {choice.cameraId && (
+            <BackgroundPicker
+              value={background}
+              recording={busy}
+              onChange={(next) => {
+                setBackground(next);
+                saveCameraBackground(next);
+              }}
+            />
+          )}
           <label className={styles.field}>
             Microfono
             <select

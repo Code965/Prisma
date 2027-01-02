@@ -104,6 +104,8 @@ export interface RecordingDeps {
   probe: (ffprobe: string, path: string) => Promise<VideoSource>;
   emit: (progress: VideoJobProgress) => void;
   now?: () => Date;
+  /** Avvisa quando c'è una registrazione in corso (vedi `onActive` in index.ts). */
+  onActive?: (active: boolean) => void;
 }
 
 export function createRecordingService(deps: RecordingDeps) {
@@ -155,6 +157,7 @@ export function createRecordingService(deps: RecordingDeps) {
     const streams: Session6f['streams'] = {};
     for (const track of tracks) streams[track] = createWriteStream(join(dir, `${track}.webm`));
     sessions.set(id, { dir, streams, audioTrack });
+    deps.onActive?.(true);
     return id;
   }
 
@@ -172,6 +175,11 @@ export function createRecordingService(deps: RecordingDeps) {
     );
   }
 
+  function endSession(id: string): void {
+    sessions.delete(id);
+    if (sessions.size === 0) deps.onActive?.(false);
+  }
+
   async function finish(
     id: string,
     startedAt: Partial<Record<RecordingTrack, number>>,
@@ -179,7 +187,7 @@ export function createRecordingService(deps: RecordingDeps) {
     const current = sessions.get(id);
     if (!current) throw new Error('Registrazione non trovata');
     await closeStreams(current);
-    sessions.delete(id);
+    endSession(id);
     try {
       const [ffmpeg, ffprobe] = await Promise.all([
         deps.requireTool('ffmpeg'),
@@ -253,7 +261,7 @@ export function createRecordingService(deps: RecordingDeps) {
     async cancel(id: string): Promise<void> {
       const current = sessions.get(id);
       if (!current) return;
-      sessions.delete(id);
+      endSession(id);
       await closeStreams(current);
       await rm(current.dir, { recursive: true, force: true });
     },
