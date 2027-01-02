@@ -16,6 +16,7 @@ import { blogConnectionRoutes } from './modules/blog-connection/routes.js';
 import { aiSettingsRoutes } from './modules/ai-settings/routes.js';
 import { appCredentialsRoutes } from './modules/app-credentials/routes.js';
 import { stockRoutes } from './modules/stock/routes.js';
+import { newsRoutes } from './modules/news/routes.js';
 import { trendRoutes } from './modules/trends/routes.js';
 import { competitorRoutes } from './modules/competitors/routes.js';
 import { planRoutes } from './modules/plans/routes.js';
@@ -92,6 +93,7 @@ function registerDomainRoutes(app: FastifyInstance, services: Services): void {
   appCredentialsRoutes(app, services.appCredentials);
   stockRoutes(app, services.stock);
   trendRoutes(app, services.trends);
+  newsRoutes(app, services.news);
   competitorRoutes(app, services.competitors, services.inspire);
   planRoutes(app, services.plans);
   lumeRoutes(app, createLumeTools(services));

@@ -29,7 +29,7 @@ import {
 } from '../services/enrich';
 import { scriptRequest, type CreateVideoSource } from '../services/create-video';
 import { shortsRequest } from '../services/shorts';
-import { canUseVideo, mediaUrl } from '../services/video';
+import { canUseVideo, mediaUrl, removeVideoQuestion } from '../services/video';
 import { buildFaceTrack } from '../services/face';
 import { FACE_MODEL, analyzeFaces } from '../services/face-detector';
 import { useBrand } from './brand';
@@ -126,10 +126,17 @@ export function useImportVideo() {
   });
 }
 
+/** Elimina un video dopo la conferma; `onConfirmed` libera il player, che tiene aperto il file. */
 export function useRemoveVideo() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => bridge().video.remove(id),
+    mutationFn: async (input: { project: VideoProject; onConfirmed: () => void }) => {
+      const { id, title } = input.project;
+      const plan = await bridge().video.removalPlan(id);
+      if (!window.confirm(removeVideoQuestion(title, plan))) return;
+      input.onConfirmed();
+      await bridge().video.remove(id);
+    },
     onSuccess: () => client.invalidateQueries({ queryKey: keys.projects }),
   });
 }

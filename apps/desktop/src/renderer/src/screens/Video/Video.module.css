@@ -49,11 +49,45 @@
   color: var(--text2);
 }
 
+.itemRow {
+  position: relative;
+  display: flex;
+}
+
+.itemDelete {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.itemDelete:hover:not(:disabled) {
+  background: var(--s-errBg);
+  color: var(--s-err);
+}
+
+.itemDelete:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
 .item {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 10px 12px;
+  padding: 10px 44px 10px 12px;
   border-radius: 10px;
   border: 2px solid transparent;
   background: var(--panel);

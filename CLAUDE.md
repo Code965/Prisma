@@ -115,9 +115,16 @@ Electron 45 + electron-vite 6 + React 19, cartelle standard di electron-vite:
     `userData/video-tools.json`. Ogni programma viene provato (`-version`, `-h`): un percorso che non parte è un errore.
   - Stato locale in SQLite (`store.ts`, `node:sqlite` di Electron 45/Node 24: niente moduli nativi) in
     `userData/prisma.db`, migrazioni con `PRAGMA user_version`. Tabella `video_projects` con il progetto in JSON
-    (`VideoProjectSchema` in shared). Togliere un progetto non cancella il file.
+    (`VideoProjectSchema` in shared). Eliminare un video
+    (`removal.ts`: cestino su ogni riga e «Elimina video») sposta nel Cestino di Windows solo le cartelle create da
+    Prisma (`registrazioni/<id>`, `video-creati/<id>`, `filmcraft/<id>`); i file importati, quelli usati da altri
+    progetti (gli Short) e gli export restano. Prima i file, poi il progetto: se un file è bloccato non cambia nulla.
+    Con un file aperto `shell.trashItem` resta appeso, perciò prima si chiudono le letture del player (`releaseMedia`) e
+    si prova a rinominare la cartella.
   - Import: finestra di sistema → `ffprobe` (`parseProbe`: durata, dimensioni, fps, codec, audio; i video ruotati
     del telefono si raddrizzano) → progetto.
+  - I file si leggono a intervalli (`media-file.ts`): `net.fetch` su `file://` ignora `Range` e senza non ci si può
+    spostare nel video.
   - Riproduzione con il protocollo `prisma-media://video/<uuid>` (`media-protocol.ts`, privilegi `stream` per i
     Range): serve solo i file sorgente dei progetti registrati, mai percorsi arbitrari. CSP con
     `media-src 'self' prisma-media:`; `connect-src` non lo include, quindi il renderer non può leggerne i byte.
@@ -245,6 +252,17 @@ returned`. «Usa la versione rientrata» lo mette in `project.render` con `origi
   scheda e B-roll ai tempi giusti, zoom 1,25×, audio a −13,9 LUFS con la musica abbassata. Il layout con lo schermo
   (6f) resta di Prisma.
 - **Trend** (`screens/Trend/`, fase 8a): radar dei trend, vedi «Fase 8».
+- **Notizie** (`screens/Notizie/`, `services/news.ts`, rotta `/notizie` sotto STUDIA; server `modules/news/`, migrazione
+  `0006_news`, richiesta dell'utente del 2 gennaio 2027): ultime uscite su AI e sviluppo da leggere e studiare, non per
+  brand e distinte dal radar dei trend.
+  - Fonti (`NEWS_SOURCES`, `feeds.ts`): 24 feed RSS/Atom ufficiali, provati il 2 gennaio 2027, più la prima pagina di
+    Hacker News via Algolia (≥ 150 punti). Anthropic non ha un feed. Lettura ogni 6 ore nel giro orario, «Aggiorna» al
+    massimo ogni 5 minuti; una fonte ferma finisce in `news_feeds.error` e non blocca le altre. Una notizia per URL; le
+    `nuova` si tolgono dopo 30 giorni, quelle `da_studiare` e `studiata` restano.
+  - «Studia» (`POST /news/:id/study`, `study-news.*.md`): l'AI scrive in italiano riassunto, perché conta, concetti e
+    domande con risposta. Solo in quel momento si legge la pagina (`reader.ts`: solo https, mai indirizzi privati nemmeno
+    con un rinvio, 3 MB, 15 s); se il sito rifiuta si usa l'estratto e la scheda lo dice (`basis`).
+  - Rotte: `GET /news`, `POST /news/refresh`, `PATCH /news/:id` (stato), `POST /news/:id/study`.
 - **Concorrenti** (`screens/Concorrenti/`, fase 8b): concorrenti, confronto e analisi dell'AI, vedi «Fase 8».
 - **Piano editoriale** (`screens/Piano/`, rotta `/piano`, voce sotto LAVORO, fase 8e): piano mensile dell'AI e revisione,
   vedi «Fase 8».

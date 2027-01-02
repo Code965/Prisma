@@ -97,8 +97,6 @@ export function createVideoService(options: {
       return store.createProject(await probeVideo(ffprobe, path));
     },
 
-    removeProject: (id: string): void => store.removeProject(id),
-
     /**
      * Progetto Short: stesso file e stessa trascrizione del video lungo, tagliato attorno al
      * momento scelto dall'LLM e in 9:16. Il sorgente non viene copiato.

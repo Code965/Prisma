@@ -30,6 +30,7 @@ import type {
   VideoEdit,
   VideoJobProgress,
   VideoProject,
+  VideoRemovalPlan,
   VideoTool,
 } from '@prisma-app/shared';
 
@@ -48,6 +49,7 @@ const CHANNELS = {
   listVideos: 'video:list',
   importVideo: 'video:import',
   removeVideo: 'video:remove',
+  videoRemovalPlan: 'video:removal-plan',
   transcribeVideo: 'video:transcribe',
   cancelVideoJob: 'video:cancel',
   saveVideoEdit: 'video:save-edit',
@@ -217,6 +219,8 @@ const api = {
     /** null se l'utente annulla la scelta del file. */
     import: (): Promise<VideoProject | null> => ipcRenderer.invoke(CHANNELS.importVideo),
     remove: (id: string): Promise<void> => ipcRenderer.invoke(CHANNELS.removeVideo, id),
+    removalPlan: (id: string): Promise<VideoRemovalPlan> =>
+      ipcRenderer.invoke(CHANNELS.videoRemovalPlan, id),
     transcribe: (projectId: string, language: TranscriptLanguage): Promise<VideoProject> =>
       ipcRenderer.invoke(CHANNELS.transcribeVideo, { projectId, language }),
     cancel: (projectId: string): Promise<void> =>

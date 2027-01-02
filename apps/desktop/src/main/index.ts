@@ -16,6 +16,7 @@ import { setupLume } from './lume.js';
 import { LUME_PATH } from './lume-server.js';
 import { startupMode } from './settings.js';
 import { handleMediaProtocol, registerMediaScheme } from './video/media-protocol.js';
+import { releaseMedia } from './video/media-file.js';
 import { LocalStore } from './video/store.js';
 import { VIDEO_PROGRESS_EVENT } from './ipc-contract.js';
 import { pickTrack } from '@prisma-app/shared';
@@ -30,6 +31,7 @@ import { createRenderService } from './video/render.js';
 import { createTranscriptionService } from './video/transcription.js';
 import { createMobileService } from './mobile/service.js';
 import { createDictationService } from './video/dictation.js';
+import { createVideoRemoval } from './video/removal.js';
 import { createVideoService } from './video/video-service.js';
 
 const isDev = !app.isPackaged;
@@ -250,6 +252,19 @@ void app.whenReady().then(async () => {
     workRoot: join(userDataDir, 'video-lavoro'),
     run: runProcess,
   });
+  const removal = createVideoRemoval({
+    store,
+    // Solo le cartelle dei video creati da Prisma: un file importato non si tocca mai.
+    ownedRoots: [join(userDataDir, 'registrazioni'), join(userDataDir, 'video-creati')],
+    filmcraftRoot: join(userDataDir, 'filmcraft'),
+    trash: (path) => shell.trashItem(path),
+    releaseFiles: releaseMedia,
+    cancelJobs: (id) => {
+      transcription.cancel(id);
+      render.cancel(id);
+      filmcraft.cancel(id);
+    },
+  });
   const started = core;
   const mobile = createMobileService({
     file: join(userDataDir, 'telefoni.json'),
@@ -268,6 +283,7 @@ void app.whenReady().then(async () => {
     recording,
     dictation,
     mobile,
+    removal,
   );
   setupLume({
     userDataDir,

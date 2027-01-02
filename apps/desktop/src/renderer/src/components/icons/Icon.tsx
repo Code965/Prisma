@@ -128,6 +128,13 @@ const ICONS = {
       <path d="M14 7h7v7" />
     </>
   ),
+  notizie: (
+    <>
+      <path d="M4 5h13v14a1.5 1.5 0 0 0 3 0V9h-3" />
+      <path d="M4 5v13.5A1.5 1.5 0 0 0 5.5 20h13" />
+      <path d="M7.5 9h6M7.5 12.5h6M7.5 16h4" />
+    </>
+  ),
   concorrenti: (
     <>
       <circle cx="9" cy="8" r="3.2" />

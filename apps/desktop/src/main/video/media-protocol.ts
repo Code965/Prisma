@@ -1,7 +1,7 @@
-import { net, protocol } from 'electron';
-import { pathToFileURL } from 'node:url';
+import { protocol } from 'electron';
 import { APP_ASSET_SCHEME } from '../app-assets.js';
 import { brollKeyFromUrl } from './broll.js';
+import { mediaFileResponse } from './media-file.js';
 import { musicFileFromUrl } from './music.js';
 
 /**
@@ -70,12 +70,6 @@ export function handleMediaProtocol(
             ? await brollPathOf(broll)
             : null;
     if (!path) return new Response('Non trovato', { status: 404 });
-    // Si inoltrano gli header (Range compreso): il caricamento dei file gestisce gli intervalli.
-    const response = await net.fetch(pathToFileURL(path).toString(), { headers: request.headers });
-    // CORS: l'analisi dei volti (6e) disegna i fotogrammi su un canvas e li legge. Il renderer
-    // resta senza fetch verso prisma-media (la CSP non lo ammette in connect-src).
-    const headers = new Headers(response.headers);
-    headers.set('access-control-allow-origin', '*');
-    return new Response(response.body, { status: response.status, headers });
+    return mediaFileResponse(path, request.headers.get('range'));
   });
 }

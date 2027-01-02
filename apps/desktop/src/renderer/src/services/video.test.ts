@@ -6,6 +6,7 @@ import {
   mediaUrl,
   missingTools,
   progressLabel,
+  removeVideoQuestion,
   resolutionLabel,
   sizeLabel,
   transcriptSummary,
@@ -26,6 +27,21 @@ describe('etichette dei video', () => {
     expect(sizeLabel(73_400_320)).toBe('70 MB');
     expect(sizeLabel(2.5 * 1024 ** 3)).toBe('2,5 GB');
     expect(mediaUrl('abc')).toBe('prisma-media://video/abc');
+  });
+});
+
+describe('eliminare un video', () => {
+  it('dice cosa succede ai file', () => {
+    expect(removeVideoQuestion('A', { files: 'cestino', sharedWith: [] })).toContain('Cestino');
+    expect(removeVideoQuestion('A', { files: 'importato', sharedWith: [] })).toContain(
+      'file originale che hai importato resta',
+    );
+    expect(removeVideoQuestion('A', { files: 'condiviso', sharedWith: ['B'] })).toContain(
+      'lo usa anche «B»',
+    );
+    expect(removeVideoQuestion('A', { files: 'condiviso', sharedWith: ['B', 'C'] })).toContain(
+      'lo usano anche «B», «C»',
+    );
   });
 });
 

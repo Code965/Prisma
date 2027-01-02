@@ -50,6 +50,7 @@ import {
   type AppCredentialsConfig,
 } from './modules/app-credentials/service.js';
 import { createVariantService } from './modules/variants/service.js';
+import { createNewsService, type NewsConfig } from './modules/news/service.js';
 import { createTrendsService, type TrendsConfig } from './modules/trends/service.js';
 import { youtubeTokenFor } from './modules/trends/youtube-token.js';
 import { createCompetitorsService, type CompetitorsConfig } from './modules/competitors/service.js';
@@ -91,6 +92,8 @@ export interface ServiceOptions {
   accessToken?: AccessTokenResolver | null;
   /** Radar dei trend: fetch e fonti sostituibili nei test. */
   trends?: TrendsConfig | null;
+  /** Notizie da studiare: rete sostituibile nei test. */
+  news?: NewsConfig | null;
   /** Concorrenti: fetch di YouTube sostituibile nei test. */
   competitors?: CompetitorsConfig | null;
 }
@@ -167,6 +170,7 @@ export function createServices(db: DbExecutor, options: ServiceOptions = {}) {
       },
     }),
     trends,
+    news: createNewsService({ db, llm, prompts, now, config: options.news ?? null }),
     competitors,
     plans: createPlanService({
       db,

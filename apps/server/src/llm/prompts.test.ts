@@ -94,6 +94,10 @@ describe('prompt', () => {
     expect(prompts.render('generate-insights.system', { brandName: 'B' })).toMatch(/json/);
     expect(prompts.render('generate-trends.system', { brandName: 'B', tags: 'T' })).toMatch(/json/);
     expect(prompts.render('generate-trends.user', { keywords: 'K', items: 'I' })).toContain('I');
+    expect(prompts.render('study-news.system')).toMatch(/json/);
+    expect(
+      prompts.render('study-news.user', { source: 'S', title: 'T', basis: 'B', content: 'C' }),
+    ).toContain('C');
     expect(prompts.render('generate-competitors.system', { brandName: 'B' })).toMatch(/json/);
     expect(prompts.render('generate-competitors.user', { posts: 'P' })).toContain('P');
     expect(prompts.render('analyze-posts.system', { brandName: 'B' })).toMatch(/json/);

@@ -33,6 +33,7 @@ export const IPC = {
   listVideos: 'video:list',
   importVideo: 'video:import',
   removeVideo: 'video:remove',
+  videoRemovalPlan: 'video:removal-plan',
   transcribeVideo: 'video:transcribe',
   cancelVideoJob: 'video:cancel',
   saveVideoEdit: 'video:save-edit',

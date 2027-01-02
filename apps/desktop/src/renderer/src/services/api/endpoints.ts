@@ -30,6 +30,9 @@ import {
   AnalyticsReportSchema,
   AnalyticsInsightsSchema,
   InsightsStateSchema,
+  NewsItemSchema,
+  NewsStateSchema,
+  type NewsStatus,
   TrendReportSchema,
   CompetitorSchema,
   CompetitorPostSchema,
@@ -223,6 +226,11 @@ export const api = {
     apiRequest('POST', `/brands/${brandId}/plans/${month}/ideas`, PlanStateSchema, input),
   commentPlan: (brandId: number, month: string) =>
     apiRequest('POST', `/brands/${brandId}/plans/${month}/review`, PlanStateSchema),
+  news: () => apiRequest('GET', '/news', NewsStateSchema),
+  refreshNews: () => apiRequest('POST', '/news/refresh', NewsStateSchema),
+  setNewsStatus: (id: number, status: NewsStatus) =>
+    apiRequest('PATCH', `/news/${id}`, NewsItemSchema, { status }),
+  studyNews: (id: number) => apiRequest('POST', `/news/${id}/study`, NewsItemSchema),
   refreshTrends: (brandId: number) =>
     apiRequest('POST', `/brands/${brandId}/trends`, TrendReportSchema),
   competitors: (brandId: number) =>

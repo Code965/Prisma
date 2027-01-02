@@ -1,0 +1,227 @@
+/* Notizie da studiare: elenco per giorno con la scheda dell'AI che si apre nella riga. */
+
+.filters,
+.chips,
+.actions,
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.filters {
+  gap: 10px 20px;
+}
+
+.chip {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text2);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.chip:hover {
+  background: var(--hover);
+}
+
+.chipOn,
+.chipOn:hover {
+  border-color: transparent;
+  background: var(--accentSoft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.search {
+  flex: 1 1 160px;
+  max-width: 280px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line2);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dayTitle {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text2);
+}
+
+.dayTitle::first-letter {
+  text-transform: uppercase;
+}
+
+.list {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+}
+
+.card + .card {
+  border-top: 1px solid var(--line);
+}
+
+.meta {
+  gap: 4px 12px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.done {
+  color: var(--s-ok);
+}
+
+.title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.title a {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.title a:hover {
+  text-decoration: underline;
+}
+
+.excerpt {
+  margin: 0;
+  max-width: 80ch;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text2);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.actions {
+  gap: 6px 16px;
+  margin-top: 4px;
+}
+
+.textButton {
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 13px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.textButton:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.textButton:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.sheet {
+  max-width: 76ch;
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sheetTitle {
+  margin: 10px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.paragraph {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text2);
+}
+
+.concepts {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.concepts dt {
+  font-weight: 600;
+}
+
+.concepts dd {
+  margin: 0;
+  color: var(--text2);
+}
+
+.question summary {
+  padding: 6px 0;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.question .paragraph {
+  padding: 2px 0 8px 18px;
+}
+
+.note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.sheet .note {
+  margin-top: 8px;
+}
+
+.empty {
+  margin: 0;
+  padding: 24px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  font-size: 13px;
+  color: var(--text2);
+}
+
+.error {
+  margin: 0;
+  font-size: 12px;
+  color: var(--s-err);
+}

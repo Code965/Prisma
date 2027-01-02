@@ -1,4 +1,4 @@
-import type { Idea, IdeaUpdate, Platform } from '@prisma-app/shared';
+import type { Idea, IdeaInspiration, IdeaUpdate, Platform } from '@prisma-app/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../services/api/endpoints';
 import { useBrand } from './brand';
@@ -26,7 +26,7 @@ export function useCreateIdea() {
   const { brand } = useBrand();
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (input: { text: string; tagIds: number[] }) =>
+    mutationFn: (input: { text: string; tagIds: number[]; inspiration?: IdeaInspiration }) =>
       api.createIdea(brand!.id, { ...input, source: 'scritta' }),
     onSuccess: () => client.invalidateQueries({ queryKey: queryKeys.ideas(brand!.id) }),
   });

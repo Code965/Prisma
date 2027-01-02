@@ -50,6 +50,9 @@ export async function apiCommand(method: HttpMethod, path: string, body?: unknow
 
 export function errorMessage(error: unknown): string {
   if (error instanceof ApiError) return error.message;
-  if (error instanceof Error) return error.message;
+  // Electron antepone il nome del canale agli errori del main: all'utente serve solo il motivo.
+  if (error instanceof Error) {
+    return error.message.replace(/^Error invoking remote method '[^']*': (?:\w*Error: )?/, '');
+  }
   return 'Errore inatteso';
 }

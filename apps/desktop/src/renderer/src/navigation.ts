@@ -13,6 +13,7 @@ export type ScreenId =
   | 'template'
   | 'analytics'
   | 'trend'
+  | 'notizie'
   | 'concorrenti'
   | 'impostazioni';
 
@@ -69,6 +70,10 @@ export const NAV_SECTIONS: NavSection[] = [
       { id: 'registra', label: 'Registra', path: '/registra', icon: 'mic' },
       { id: 'template', label: 'Template e brand kit', path: '/template', icon: 'template' },
     ],
+  },
+  {
+    label: 'STUDIA',
+    items: [{ id: 'notizie', label: 'Notizie', path: '/notizie', icon: 'notizie' }],
   },
   {
     label: 'MISURA',

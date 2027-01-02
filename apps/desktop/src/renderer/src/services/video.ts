@@ -12,6 +12,7 @@ import {
   type Variant,
   type VideoJobProgress,
   type VideoProject,
+  type VideoRemovalPlan,
   type VideoTool,
 } from '@prisma-app/shared';
 
@@ -172,4 +173,16 @@ export function projectListMeta(project: VideoProject): string {
     return `${from} · ${formatDurationMs(project.source.durationMs)} · 9:16`;
   }
   return `${formatDurationMs(project.source.durationMs)} · ${resolutionLabel(project.source.width, project.source.height)}`;
+}
+
+/** Domanda prima di eliminare un video: dice cosa succede ai file. */
+export function removeVideoQuestion(title: string, plan: VideoRemovalPlan): string {
+  const files = {
+    cestino: 'I file del video vanno nel Cestino di Windows.',
+    condiviso: `Il file del video resta: lo ${plan.sharedWith.length === 1 ? 'usa' : 'usano'} anche ${plan.sharedWith
+      .map((name) => `«${name}»`)
+      .join(', ')}.`,
+    importato: 'Il file originale che hai importato resta sul disco.',
+  }[plan.files];
+  return `Eliminare «${title}»?\n\n${files} Trascrizione e montaggio si perdono. I video già esportati restano.`;
 }

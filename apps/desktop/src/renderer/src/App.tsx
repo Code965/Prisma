@@ -22,6 +22,7 @@ import { CaroselloScreen } from './screens/Carosello/CaroselloScreen';
 import { AnalyticsScreen } from './screens/Analytics/AnalyticsScreen';
 import { RecordScreen } from './screens/Registra/RecordScreen';
 import { VideoScreen } from './screens/Video/VideoScreen';
+import { NewsScreen } from './screens/Notizie/NewsScreen';
 import { TrendScreen } from './screens/Trend/TrendScreen';
 import { PianoScreen } from './screens/Piano/PianoScreen';
 import { CompetitorsScreen } from './screens/Concorrenti/CompetitorsScreen';
@@ -83,6 +84,7 @@ function AppRoutes() {
         <Route path="template" element={<TemplateScreen />} />
         <Route path="analytics" element={<AnalyticsScreen />} />
         <Route path="trend" element={<TrendScreen />} />
+        <Route path="notizie" element={<NewsScreen />} />
         <Route path="concorrenti" element={<CompetitorsScreen />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

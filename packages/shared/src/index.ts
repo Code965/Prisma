@@ -47,3 +47,4 @@ export * from './schemas/competitors.js';
 export * from './schemas/inspiration.js';
 export * from './schemas/editorial-plan.js';
 export * from './schemas/mobile.js';
+export * from './schemas/news.js';

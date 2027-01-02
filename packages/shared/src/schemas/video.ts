@@ -114,6 +114,14 @@ export const VideoProjectSchema = z.object({
 });
 export type VideoProject = z.infer<typeof VideoProjectSchema>;
 
+/** Cosa succede ai file eliminando un video (calcolato dal main, mostrato nella conferma). */
+export interface VideoRemovalPlan {
+  /** `cestino`: creato da Prisma; `condiviso`: lo usano altri video; `importato`: file dell'utente. */
+  files: 'cestino' | 'condiviso' | 'importato';
+  /** Titoli degli altri video che usano lo stesso file. */
+  sharedWith: string[];
+}
+
 /** Programmi esterni usati dal main di Electron. */
 export const VIDEO_TOOLS = [
   'ffmpeg',

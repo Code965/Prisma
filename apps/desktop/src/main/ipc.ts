@@ -21,6 +21,7 @@ import type { RenderService } from './video/render.js';
 import type { TranscriptionService } from './video/transcription.js';
 import type { MobileService } from './mobile/service.js';
 import type { DictationService } from './video/dictation.js';
+import type { VideoRemoval } from './video/removal.js';
 import type { VideoService } from './video/video-service.js';
 import {
   ApiRequestSchema,
@@ -162,6 +163,7 @@ export function registerIpcHandlers(
   recording: RecordingService,
   dictation: DictationService,
   mobile: MobileService,
+  removal: VideoRemoval,
 ): void {
   ipcMain.handle(IPC.mobileStatus, () => mobile.status());
   ipcMain.handle(IPC.mobileSet, (_event, input: unknown) =>
@@ -260,11 +262,12 @@ export function registerIpcHandlers(
   ipcMain.handle(IPC.importVideo, (event) =>
     video.importVideo(BrowserWindow.fromWebContents(event.sender)),
   );
-  ipcMain.handle(IPC.removeVideo, (_event, input: unknown) => {
-    const id = VideoProjectIdSchema.parse(input);
-    transcription.cancel(id);
-    video.removeProject(id);
-  });
+  ipcMain.handle(IPC.videoRemovalPlan, (_event, input: unknown) =>
+    removal.plan(VideoProjectIdSchema.parse(input)),
+  );
+  ipcMain.handle(IPC.removeVideo, (_event, input: unknown) =>
+    removal.remove(VideoProjectIdSchema.parse(input)),
+  );
   ipcMain.handle(IPC.saveFaces, (_event, input: unknown) => {
     const { projectId, faces } = SaveFacesSchema.parse(input);
     return video.saveFaces(projectId, faces);

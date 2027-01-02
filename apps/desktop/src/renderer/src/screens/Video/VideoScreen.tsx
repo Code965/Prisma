@@ -1,7 +1,8 @@
 import { formatDurationMs, type VideoProject } from '@prisma-app/shared';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Button } from '../../components/Button/Button';
+import { Icon } from '../../components/icons/Icon';
 import { Page } from '../../components/Page/Page';
 import { Panel } from '../../components/Panel/Panel';
 import {
@@ -70,6 +71,12 @@ function VideoLibrary() {
   const importer = useImportVideo();
   const remove = useRemoveVideo();
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [removingId, setRemovingId] = useState<string | null>(null);
+  const askRemove = (project: VideoProject) =>
+    remove.mutate(
+      { project, onConfirmed: () => setRemovingId(project.id) },
+      { onSettled: () => setRemovingId(null) },
+    );
   const list = projects.data ?? [];
   const selected = list.find((p) => p.id === selectedId) ?? list[0] ?? null;
   const missingForImport = tools.data ? missingTools(tools.data, TOOL_NEEDS.import) : [];
@@ -111,16 +118,27 @@ function VideoLibrary() {
             Progetti · {list.length}
           </h2>
           {list.map((project) => (
-            <button
-              key={project.id}
-              type="button"
-              aria-pressed={project.id === selected?.id}
-              className={`${styles.item} ${project.id === selected?.id ? styles.itemOn : ''}`}
-              onClick={() => setSelectedId(project.id)}
-            >
-              <span className={styles.itemTitle}>{project.title}</span>
-              <span className={`${styles.itemMeta} mono`}>{projectListMeta(project)}</span>
-            </button>
+            <div key={project.id} className={styles.itemRow}>
+              <button
+                type="button"
+                aria-pressed={project.id === selected?.id}
+                className={`${styles.item} ${project.id === selected?.id ? styles.itemOn : ''}`}
+                onClick={() => setSelectedId(project.id)}
+              >
+                <span className={styles.itemTitle}>{project.title}</span>
+                <span className={`${styles.itemMeta} mono`}>{projectListMeta(project)}</span>
+              </button>
+              <button
+                type="button"
+                className={styles.itemDelete}
+                aria-label={`Elimina il video ${project.title}`}
+                title="Elimina il video"
+                disabled={remove.isPending}
+                onClick={() => askRemove(project)}
+              >
+                <Icon name="trash" size={16} />
+              </button>
+            </div>
           ))}
           {projects.data && list.length === 0 && (
             <p className={styles.note}>
@@ -133,14 +151,10 @@ function VideoLibrary() {
           <ProjectPreview
             key={selected.id}
             project={selected}
-            removing={remove.isPending}
-            onRemove={() => {
-              if (
-                window.confirm(`Togliere «${selected.title}» da Prisma? Il file resta sul disco.`)
-              ) {
-                remove.mutate(selected.id);
-              }
-            }}
+            busy={remove.isPending}
+            // Il video in eliminazione può essere un altro che usa lo stesso file.
+            releasePlayer={removingId !== null}
+            onRemove={() => askRemove(selected)}
           />
         )}
       </div>
@@ -148,13 +162,18 @@ function VideoLibrary() {
   );
 }
 
-function ProjectPreview(props: { project: VideoProject; removing: boolean; onRemove: () => void }) {
+function ProjectPreview(props: {
+  project: VideoProject;
+  busy: boolean;
+  releasePlayer: boolean;
+  onRemove: () => void;
+}) {
   const { project } = props;
   const { source } = project;
   return (
     <section aria-label={`Anteprima di ${project.title}`} className={styles.preview}>
       <div className={styles.player}>
-        <video className={styles.video} src={mediaUrl(project.id)} controls preload="metadata" />
+        {!props.releasePlayer && <SourcePlayer url={mediaUrl(project.id)} />}
       </div>
       <div className={styles.details}>
         <h2 className={styles.detailsTitle}>{project.title}</h2>
@@ -174,12 +193,30 @@ function ProjectPreview(props: { project: VideoProject; removing: boolean; onRem
         </dl>
         <OpenEditorButton projectId={project.id} />
         <TranscriptPanel project={project} />
-        <Button variant="secondary" size={32} disabled={props.removing} onClick={props.onRemove}>
-          Togli da Prisma
+        <Button variant="secondary" size={32} disabled={props.busy} onClick={props.onRemove}>
+          Elimina video
         </Button>
       </div>
     </section>
   );
+}
+
+/**
+ * Player del sorgente. Togliendolo si svuota `src`: altrimenti Chromium tiene aperto il file
+ * finché non libera l'elemento, e Windows non lo lascia eliminare.
+ */
+function SourcePlayer({ url }: { url: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const video = ref.current;
+    if (!video) return;
+    video.src = url;
+    return () => {
+      video.removeAttribute('src');
+      video.load();
+    };
+  }, [url]);
+  return <video ref={ref} className={styles.video} controls preload="metadata" />;
 }
 
 function OpenEditorButton({ projectId }: { projectId: string }) {

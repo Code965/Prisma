@@ -1,3 +1,4 @@
+import type { NewsConfig } from '../../src/modules/news/service.js';
 import type { TrendsConfig } from '../../src/modules/trends/service.js';
 import type { CompetitorsConfig } from '../../src/modules/competitors/service.js';
 import type { AiSettingsConfig } from '../../src/modules/ai-settings/service.js';
@@ -87,6 +88,7 @@ export async function withRollback(
     appCredentials?: AppCredentialsConfig;
     stock?: StockConfig;
     trends?: TrendsConfig;
+    news?: NewsConfig;
     competitors?: CompetitorsConfig;
   } = {},
 ): Promise<void> {
@@ -112,6 +114,11 @@ export async function withRollback(
           stock: options.stock ?? null,
           // Mai la rete nei test: le fonti del radar rispondono solo se il test le finge.
           trends: options.trends ?? {
+            fetch: (async () => {
+              throw new Error('Rete non ammessa nei test');
+            }) as typeof fetch,
+          },
+          news: options.news ?? {
             fetch: (async () => {
               throw new Error('Rete non ammessa nei test');
             }) as typeof fetch,

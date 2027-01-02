@@ -197,6 +197,14 @@ export async function createPrismaRuntime(baseEnv: Env, options: RuntimeOptions 
           .catch((error: unknown) => app.log.error({ err: error }, 'Giro dei trend fallito'));
       timers.push(setInterval(() => void refreshTrends(), env.ANALYTICS_POLL_MS));
       timers.push(setTimeout(() => void refreshTrends(), 2 * 60_000));
+      // Notizie da studiare: feed riletti ogni 6 ore, controllando a ogni giro orario.
+      const refreshNews = () =>
+        services.news
+          .refreshDue()
+          .then((done) => done && app.log.info('Notizie aggiornate'))
+          .catch((error: unknown) => app.log.error({ err: error }, 'Giro delle notizie fallito'));
+      timers.push(setInterval(() => void refreshNews(), env.ANALYTICS_POLL_MS));
+      timers.push(setTimeout(() => void refreshNews(), 30_000));
       // Canali YouTube dei concorrenti: una lettura al giorno (3 unità di quota ciascuno).
       const refreshCompetitors = () =>
         services.competitors

@@ -12,6 +12,9 @@ import {
   type VariantMetadata,
   METRIC_SOURCES,
   type InsightTip,
+  NEWS_SOURCES,
+  NEWS_STATUSES,
+  type NewsStudy,
   type Trend,
   type TrendItem,
   type TrendSourceStatus,
@@ -483,6 +486,37 @@ export const trendReports = sqliteTable(
   },
   (t) => [index('trend_reports_brand_time').on(t.brandId, t.createdAt)],
 );
+
+// --- Notizie da studiare ----------------------------------------------------------------------
+
+/** Notizie raccolte dai feed: non dipendono dal brand. */
+export const newsItems = sqliteTable(
+  'news_items',
+  {
+    id: id(),
+    source: choice('source', NEWS_SOURCES).notNull(),
+    url: text('url').notNull(),
+    title: text('title').notNull(),
+    excerpt: text('excerpt'),
+    points: int('points'),
+    comments: int('comments'),
+    publishedAt: instant('published_at').notNull(),
+    status: choice('status', NEWS_STATUSES).notNull().default('nuova'),
+    study: json('study').$type<NewsStudy>(),
+    ...timestamps,
+  },
+  (t) => [
+    uniqueIndex('news_items_url').on(t.url),
+    index('news_items_status_time').on(t.status, t.publishedAt),
+  ],
+);
+
+/** Ultima lettura di ogni fonte e, se non è riuscita, il motivo. */
+export const newsFeeds = sqliteTable('news_feeds', {
+  source: choice('source', NEWS_SOURCES).primaryKey(),
+  checkedAt: instant('checked_at').notNull(),
+  error: text('error'),
+});
 
 // --- Concorrenti (fase 8b) -------------------------------------------------------------------
 

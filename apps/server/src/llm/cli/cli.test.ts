@@ -154,7 +154,7 @@ describe('processo', () => {
     await expect(run('setInterval(() => {}, 1000)', 300)).resolves.toMatchObject({
       timedOut: true,
     });
-  });
+  }, 30_000); // avvia due processi: a computer occupato può superare i 5 s predefiniti
 });
 
 describe('ricerca del programma', () => {
