@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Icon } from '../components/icons/Icon';
 import { useIsCompact } from '../hooks/useIsCompact';
 import { BottomNav } from './BottomNav';
@@ -27,9 +27,10 @@ const NO_BRAND: SidebarBrand = {
 
 /**
  * Telaio dell'app: sidebar fissa a sinistra e area della schermata che scorre da sola,
- * così la navigazione resta sempre visibile anche nelle pagine lunghe.
+ * così la navigazione resta sempre visibile anche nelle pagine lunghe. `settings` è la finestra
+ * delle Impostazioni, quando è aperta.
  */
-export function AppShell() {
+export function AppShell({ settings }: { settings: ReactNode }) {
   const { brand, brands, isLoading } = useBrand();
   const [setupDone, setSetupDone] = useSetupDone();
   // Deciso una volta, a brand caricati: salvando il nome del brand la configurazione resta aperta.
@@ -93,6 +94,7 @@ export function AppShell() {
           <Outlet />
         </div>
         {compact && <BottomNav counts={counts} />}
+        {settings}
         <UpdateDialog />
         {setupOpen && (
           <SetupWizard

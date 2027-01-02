@@ -30,6 +30,17 @@
   color: var(--text);
 }
 
+.soft {
+  border: 0;
+  background: var(--panel2);
+  color: var(--text);
+  font-weight: 500;
+}
+
+.soft:hover:not(:disabled) {
+  background: var(--hover);
+}
+
 .size32 {
   height: 32px;
   padding: 0 12px;

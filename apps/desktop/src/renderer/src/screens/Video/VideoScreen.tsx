@@ -96,7 +96,7 @@ function VideoLibrary() {
       {missingForWork.length > 0 && (
         <p className={styles.banner}>
           Mancano {missingForWork.join(', ')}: indicali in{' '}
-          <Link to="/impostazioni">Impostazioni › Strumenti video</Link>.
+          <Link to="/impostazioni/video">Impostazioni › Strumenti video</Link>.
         </p>
       )}
       {importer.error || remove.error || projects.error ? (

@@ -166,7 +166,7 @@ export function CompetitorsScreen() {
           {data.analysisBlocked.startsWith('AI') && (
             <>
               {' '}
-              · <Link to="/impostazioni">Apri le Impostazioni</Link>
+              · <Link to="/impostazioni/ai">Apri le Impostazioni</Link>
             </>
           )}
         </p>

@@ -65,7 +65,9 @@ export function TrendScreen() {
                 ? 'Cerco su Hacker News, GitHub, dev.to e YouTube, poi l’AI raggruppa i contenuti…'
                 : 'Nessun trend ancora: il radar si aggiorna una volta al giorno, o subito con «Aggiorna».')}
           </p>
-          {data.blocked?.startsWith('AI') && <Link to="/impostazioni">Apri le Impostazioni</Link>}
+          {data.blocked?.startsWith('AI') && (
+            <Link to="/impostazioni/ai">Apri le Impostazioni</Link>
+          )}
         </section>
       )}
 
@@ -83,7 +85,7 @@ export function TrendScreen() {
           {notes.some((n) => n.includes('Collega un account YouTube')) && (
             <>
               {' '}
-              · <Link to="/impostazioni">Collega YouTube</Link>
+              · <Link to="/impostazioni/account">Collega YouTube</Link>
             </>
           )}
         </p>

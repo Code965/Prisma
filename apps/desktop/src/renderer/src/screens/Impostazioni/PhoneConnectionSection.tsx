@@ -21,11 +21,11 @@ export function PhoneConnectionSection() {
       </div>
       <span className={`${styles.accountStatus} ${styles.toolPath} mono`}>{mobile.serverUrl}</span>
       <div className={styles.buttons}>
-        <Button variant="secondary" onClick={() => test.mutate()} disabled={test.isPending}>
+        <Button variant="soft" onClick={() => test.mutate()} disabled={test.isPending}>
           {test.isPending ? 'Provo…' : 'Prova'}
         </Button>
         <Button
-          variant="secondary"
+          variant="soft"
           onClick={() => {
             if (window.confirm('Scollegare il telefono? Per usarlo servirà un nuovo QR dal PC.')) {
               void mobile.disconnect();

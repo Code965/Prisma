@@ -8,6 +8,7 @@ import {
 } from '../../hooks/useConnection';
 import { errorMessage } from '../../services/api/client';
 import styles from './Impostazioni.module.css';
+import { Segmented, SettingRow } from './SettingRow';
 
 const TOKEN_SOURCE_LABEL = {
   salvato: 'Token salvato cifrato nell’archivio credenziali di Windows',
@@ -15,15 +16,15 @@ const TOKEN_SOURCE_LABEL = {
   assente: 'Nessun token: incollalo qui sotto',
 } as const;
 
-const MODES: { mode: ConnectionMode; label: string; hint: string }[] = [
+const MODES: { value: ConnectionMode; label: string; hint: string }[] = [
   {
-    mode: 'locale',
+    value: 'locale',
     label: 'Su questo computer',
     hint: 'Consigliato: Prisma lavora da sola, i dati restano sul tuo PC',
   },
   {
-    mode: 'remoto',
-    label: 'Server Prisma remoto',
+    value: 'remoto',
+    label: 'Server remoto',
     hint: 'Per un server sempre acceso (VPS, Docker) con indirizzo e token',
   },
 ];
@@ -64,26 +65,17 @@ function ConnectionForm({ view }: { view: ConnectionSettingsView }) {
 
   return (
     <>
-      <div role="radiogroup" aria-label="Dove stanno i dati" className={styles.presets}>
-        {MODES.map((option) => (
-          <button
-            key={option.mode}
-            type="button"
-            role="radio"
-            aria-checked={mode === option.mode}
-            className={`${styles.preset} ${mode === option.mode ? styles.presetOn : ''}`}
-            onClick={() => setMode(option.mode)}
-          >
-            <span className={styles.brandName}>{option.label}</span>
-            <span className={styles.presetTag}>{option.hint}</span>
-          </button>
-        ))}
-      </div>
+      <SettingRow title="Dove stanno i dati" hint={MODES.find((m) => m.value === mode)?.hint}>
+        <Segmented label="Dove stanno i dati" options={MODES} value={mode} onChange={setMode} />
+      </SettingRow>
 
       {mode === 'locale' ? (
-        <span className={`${styles.accountStatus} ${styles.toolPath} mono`}>
-          {view.databasePath}
-        </span>
+        <SettingRow
+          title="File dei dati"
+          hint={<span className={`${styles.toolPath} mono`}>{view.databasePath}</span>}
+        >
+          <TestRow />
+        </SettingRow>
       ) : (
         <>
           <span className={styles.sectionHint}>{TOKEN_SOURCE_LABEL[view.tokenSource]}</span>
@@ -121,29 +113,33 @@ function ConnectionForm({ view }: { view: ConnectionSettingsView }) {
         </>
       )}
 
-      <div className={styles.buttons}>
-        <Button
-          onClick={() =>
-            save.mutate(
-              { mode, serverUrl, apiToken: token.trim() || undefined },
-              { onSuccess: () => setToken('') },
-            )
-          }
-          disabled={save.isPending || !changed || (mode === 'remoto' && !serverUrl)}
-        >
-          {save.isPending ? 'Salvo…' : 'Salva'}
-        </Button>
-        {pendingRestart ? (
-          <>
-            <Button variant="secondary" onClick={() => void window.prisma?.restart()}>
-              Riavvia ora
-            </Button>
-            <span className={styles.sectionHint}>Il cambio vale dal prossimo avvio di Prisma</span>
-          </>
-        ) : (
-          <TestRow />
-        )}
-      </div>
+      {(mode === 'remoto' || changed || pendingRestart) && (
+        <div className={styles.buttons}>
+          <Button
+            onClick={() =>
+              save.mutate(
+                { mode, serverUrl, apiToken: token.trim() || undefined },
+                { onSuccess: () => setToken('') },
+              )
+            }
+            disabled={save.isPending || !changed || (mode === 'remoto' && !serverUrl)}
+          >
+            {save.isPending ? 'Salvo…' : 'Salva'}
+          </Button>
+          {pendingRestart ? (
+            <>
+              <Button variant="soft" onClick={() => void window.prisma?.restart()}>
+                Riavvia ora
+              </Button>
+              <span className={styles.sectionHint}>
+                Il cambio vale dal prossimo avvio di Prisma
+              </span>
+            </>
+          ) : mode === 'remoto' ? (
+            <TestRow />
+          ) : null}
+        </div>
+      )}
       {save.error ? (
         <p role="alert" className={styles.error}>
           {errorMessage(save.error)}
@@ -157,7 +153,7 @@ function TestRow() {
   const test = useTestConnection();
   return (
     <div className={styles.testRow}>
-      <Button variant="secondary" onClick={() => test.mutate()} disabled={test.isPending}>
+      <Button variant="soft" size={32} onClick={() => test.mutate()} disabled={test.isPending}>
         {test.isPending ? 'Provo…' : 'Prova'}
       </Button>
       {test.isSuccess && <span className={styles.ok}>Funziona</span>}

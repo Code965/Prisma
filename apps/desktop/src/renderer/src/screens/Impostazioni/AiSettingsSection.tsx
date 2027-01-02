@@ -151,7 +151,7 @@ function AiSettingsForm({ view }: { view: AiSettingsView }) {
 
       <div className={styles.buttons}>
         <Button
-          variant="secondary"
+          variant="soft"
           size={32}
           disabled={busy || problem !== null}
           onClick={() => test.mutate(aiFormInput(form, view))}
@@ -167,7 +167,7 @@ function AiSettingsForm({ view }: { view: AiSettingsView }) {
         </Button>
         {view.source === 'impostazioni' && (
           <Button
-            variant="secondary"
+            variant="soft"
             size={32}
             disabled={busy}
             onClick={() =>

@@ -66,7 +66,7 @@ export function ArticleImages(props: ArticleImagesProps) {
       {stock.data && !configured && (
         <p className={styles.note}>
           Le foto arrivano da Pixabay: inserisci la tua chiave gratuita in{' '}
-          <Link to="/impostazioni" className={styles.link}>
+          <Link to="/impostazioni/video" className={styles.link}>
             Impostazioni › Strumenti video
           </Link>
           .

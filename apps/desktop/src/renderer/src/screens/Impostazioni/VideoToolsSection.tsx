@@ -31,7 +31,7 @@ export function VideoToolsSection() {
   const setMusicDir = useSetMusicDir();
 
   return (
-    <section aria-labelledby="h-tools" className={`${styles.section} ${styles.accounts}`}>
+    <section aria-labelledby="h-tools" className={styles.section}>
       <div className={styles.sectionHead}>
         <h2 id="h-tools" className={styles.sectionTitle}>
           Strumenti video
@@ -63,12 +63,7 @@ export function VideoToolsSection() {
               <span className={styles.accountNote}>{tool.error ?? tool.detail}</span>
             )}
           </div>
-          <Button
-            variant="secondary"
-            size={32}
-            disabled={busy}
-            onClick={() => pick.mutate(tool.tool)}
-          >
+          <Button variant="soft" size={32} disabled={busy} onClick={() => pick.mutate(tool.tool)}>
             Scegli…
           </Button>
           {tool.source === 'impostato' && (
@@ -84,7 +79,7 @@ export function VideoToolsSection() {
         </div>
       ))}
       {canUseVideo() && (
-        <div className={styles.accountRow}>
+        <div id="r-musica" className={styles.accountRow}>
           <div className={styles.accountText}>
             <span className={styles.accountName}>
               Cartella della musica{' '}
@@ -101,7 +96,7 @@ export function VideoToolsSection() {
             </span>
           </div>
           <Button
-            variant="secondary"
+            variant="soft"
             size={32}
             disabled={setMusicDir.isPending}
             onClick={() => setMusicDir.mutate('pick')}

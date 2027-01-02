@@ -153,7 +153,9 @@ export function PianoScreen() {
                 ? 'L’AI legge trend, concorrenti e i tuoi post e prepara il mese…'
                 : 'Nessun piano per questo mese.')}
           </p>
-          {data.blocked?.startsWith('AI') && <Link to="/impostazioni">Apri le Impostazioni</Link>}
+          {data.blocked?.startsWith('AI') && (
+            <Link to="/impostazioni/ai">Apri le Impostazioni</Link>
+          )}
           {data.booked.length > 0 && (
             <p className={styles.meta}>{data.booked.length} uscite già in calendario nel mese.</p>
           )}

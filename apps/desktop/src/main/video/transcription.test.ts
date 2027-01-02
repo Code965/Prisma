@@ -2,7 +2,7 @@ import type { VideoJobProgress } from '@prisma-app/shared';
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ProcessRunner } from './process.js';
 import { LocalStore } from './store.js';
 import { createTranscriptionService } from './transcription.js';
@@ -145,7 +145,7 @@ describe('servizio di trascrizione', () => {
   });
 
   it('si può annullare e non avvia due lavori sullo stesso video', async () => {
-    let release!: () => void;
+    let release: (() => void) | undefined;
     const run: ProcessRunner = (_command, _args, options) =>
       new Promise((resolve, reject) => {
         release = () => resolve({ code: 0, stderrTail: '' });
@@ -153,13 +153,14 @@ describe('servizio di trascrizione', () => {
       });
     const { store, project, service } = setup(run);
     const job = service.transcribe(project.id, 'it');
-    await new Promise((r) => setTimeout(r, 10));
+    // FFmpeg parte dopo aver creato la cartella: con il disco occupato un'attesa fissa non basta.
+    await vi.waitFor(() => expect(release).toBeTypeOf('function'));
     expect(service.isRunning(project.id)).toBe(true);
     await expect(service.transcribe(project.id, 'it')).rejects.toThrow(/già in corso/);
     service.cancel(project.id);
     await expect(job).rejects.toThrow('Trascrizione annullata');
     expect(service.isRunning(project.id)).toBe(false);
-    release();
+    release?.();
     store.close();
   });
 });

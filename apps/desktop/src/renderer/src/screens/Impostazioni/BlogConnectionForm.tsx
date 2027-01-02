@@ -79,12 +79,7 @@ export function BlogConnectionForm({ account, onDone }: BlogConnectionFormProps)
           {connect.isPending ? 'Verifico…' : 'Salva e verifica'}
         </Button>
         {connected && (
-          <Button
-            variant="secondary"
-            size={32}
-            disabled={test.isPending}
-            onClick={() => test.mutate()}
-          >
+          <Button variant="soft" size={32} disabled={test.isPending} onClick={() => test.mutate()}>
             {test.isPending ? 'Provo…' : 'Prova collegamento'}
           </Button>
         )}

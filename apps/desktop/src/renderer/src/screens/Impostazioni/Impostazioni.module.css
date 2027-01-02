@@ -1,10 +1,9 @@
-/* Sezioni, campi e righe account da design/mockup/schermate/V3Impostazioni.dc.html. */
+/*
+ * Sezioni delle Impostazioni: un titolo e righe separate da una linea, senza riquadri. Le usa anche
+ * la configurazione guidata.
+ */
 
 .section {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -51,8 +50,8 @@
   height: 38px;
   padding: 0 10px;
   border-radius: 8px;
-  border: 1px solid var(--line2);
-  background: var(--panel);
+  border: 1px solid transparent;
+  background: var(--panel2);
   color: var(--text);
   font-size: 13px;
 }
@@ -79,32 +78,6 @@
 
 /* --- Brand ---------------------------------------------------------------------------------- */
 
-.brands {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 240px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--line2);
-  background: var(--panel);
-  color: var(--text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.brandOn {
-  border: 2px solid var(--accent);
-  background: var(--accentSoft);
-}
-
 .brandAvatar {
   width: 36px;
   height: 36px;
@@ -123,11 +96,6 @@
   color: var(--onPrimary);
 }
 
-.brandText {
-  display: flex;
-  flex-direction: column;
-}
-
 .brandName {
   font-size: 13px;
   font-weight: 600;
@@ -135,20 +103,17 @@
 
 /* --- Account -------------------------------------------------------------------------------- */
 
-.accounts {
-  gap: 0;
-  max-width: 640px;
-}
-
-.accounts .sectionTitle {
-  margin: 0 0 10px;
-}
-
 .accountRow {
   display: flex;
   align-items: center;
   gap: 12px;
+  min-height: 32px;
   padding: 12px 0;
+}
+
+/* Linea solo tra una riga e l'altra: la spaziatura è quella delle righe. */
+.accountRow + .accountRow {
+  margin-top: -12px;
   border-top: 1px solid var(--line);
 }
 
@@ -172,9 +137,11 @@
 
 .accountStatus {
   font-size: 12px;
+  color: var(--muted);
 }
 
 .accountNote {
+  font-size: 12px;
   color: var(--muted);
 }
 
@@ -300,30 +267,89 @@
   user-select: all;
 }
 
-/* --- In background ------------------------------------------------------------------------------ */
+/* --- Controlli delle righe ---------------------------------------------------------------------- */
 
-.checks {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.check {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
+.switchRow {
   cursor: pointer;
 }
 
-.check input {
-  margin-top: 3px;
-  accent-color: var(--accent);
+.switch {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 36px;
+  height: 20px;
+  margin: 0;
+  border-radius: 99px;
+  background: var(--line2);
+  cursor: pointer;
+  transition: background 0.15s;
 }
 
-.check > span {
+.switch::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s;
+}
+
+.switch:checked {
+  background: var(--accent);
+}
+
+.switch:checked::before {
+  transform: translateX(16px);
+}
+
+.switch:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.switch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.segmented {
+  flex: none;
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  padding: 1px;
+  border-radius: 9px;
+  background: var(--hover);
+}
+
+.segment {
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.segmentOn {
+  border-color: var(--line2);
+  background: var(--panel);
+}
+
+/* Sul telefono i controlli vanno a capo sotto il testo. */
+@media (max-width: 760px) {
+  .accountRow:not(.switchRow) {
+    flex-wrap: wrap;
+  }
+
+  .accountText {
+    flex-basis: 180px;
+  }
 }
 
 /* Chiave di Pixabay (B-roll, 6d) */

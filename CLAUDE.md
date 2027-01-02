@@ -309,6 +309,13 @@ returned`. «Usa la versione rientrata» lo mette in `project.render` con `origi
   vigore). La bozza locale vive in `StudioBody`, montato con chiave `id:version`: dopo ogni salvataggio riparte dal
   testo salvato. «Approva» esegue `approvalSteps` (salva se serve, `submit`, `approve`): la macchina a stati non
   permette di saltare `da_approvare`. Controlli delle fasi 2-3 (PDF, copertine, video, visibilità) sostituiti da note.
+- **Impostazioni** (`screens/Impostazioni/SettingsDialog.tsx`, logica in `services/settings-nav.ts`, scelta dell'utente del
+  2 gennaio 2027, non segue più il mockup): finestra sopra la schermata in cui si è, con ricerca e categorie a sinistra
+  (Brand, Account, AI, Strumenti video, Telefono, Lume, Dati, App) e righe con il controllo a destra (`SettingRow.tsx`:
+  `SettingRow`, `SwitchRow`, `Segmented`; `Button` `soft`). Indirizzi `/impostazioni/<categoria>`: i link alle Impostazioni
+  puntano alla categoria giusta. `AppRoutes` in `App.tsx` tiene montata la schermata sotto, e chiudendo (X, Esc, clic
+  fuori) si torna lì. Una voce nuova va aggiunta anche a `ENTRIES` per la ricerca. Sul telefono è a tutto schermo con le
+  sole categorie utili.
 - Token locali delle schermate del mockup (es. `--del`/`--add` del diff) in `styles/screen-tokens.css`.
 - **Calendario** (`screens/Calendario/`): slot consigliati dal server (`useRecommendedSlots`, `slotMap`: dai dati
   o predefiniti; le funzioni di `services/calendar.ts` ricevono la mappa degli slot), con la nota in fondo che dice

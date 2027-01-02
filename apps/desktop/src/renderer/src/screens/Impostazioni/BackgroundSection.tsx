@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { BackgroundSettings } from '../../../../main/ipc-contract';
 import { errorMessage } from '../../services/api/client';
 import styles from './Impostazioni.module.css';
+import { SwitchRow } from './SettingRow';
 
 const KEY = ['background'] as const;
 
@@ -38,39 +39,26 @@ export function BackgroundSection() {
         </span>
       </div>
       {view.available && (
-        <div className={styles.checks}>
-          <label className={styles.check}>
-            <input
-              type="checkbox"
-              checked={view.keepRunning}
-              disabled={update.isPending}
-              onChange={(event) => update.mutate({ keepRunning: event.target.checked })}
-            />
-            <span>
-              <span className={styles.brandName}>Resta attiva quando chiudi la finestra</span>
-              <span className={styles.sectionHint}>
-                Prisma va nell’area di notifica e continua a pubblicare. «Esci da Prisma» dal suo
-                menu la chiude davvero.
-              </span>
-            </span>
-          </label>
-          <label className={styles.check}>
-            <input
-              type="checkbox"
-              checked={view.openAtLogin}
-              disabled={update.isPending || !view.canOpenAtLogin}
-              onChange={(event) => update.mutate({ openAtLogin: event.target.checked })}
-            />
-            <span>
-              <span className={styles.brandName}>Avvia con Windows</span>
-              <span className={styles.sectionHint}>
-                {view.canOpenAtLogin
-                  ? 'Parte nascosta all’accensione del PC, così le uscite non si perdono'
-                  : 'Disponibile nell’app installata'}
-              </span>
-            </span>
-          </label>
-        </div>
+        <>
+          <SwitchRow
+            title="Resta attiva quando chiudi la finestra"
+            hint="Prisma va nell’area di notifica e continua a pubblicare. «Esci da Prisma» dal suo menu la chiude davvero."
+            checked={view.keepRunning}
+            disabled={update.isPending}
+            onChange={(keepRunning) => update.mutate({ keepRunning })}
+          />
+          <SwitchRow
+            title="Avvia con Windows"
+            hint={
+              view.canOpenAtLogin
+                ? 'Parte nascosta all’accensione del PC, così le uscite non si perdono'
+                : 'Disponibile nell’app installata'
+            }
+            checked={view.openAtLogin}
+            disabled={update.isPending || !view.canOpenAtLogin}
+            onChange={(openAtLogin) => update.mutate({ openAtLogin })}
+          />
+        </>
       )}
       {update.error ? (
         <p role="alert" className={styles.error}>

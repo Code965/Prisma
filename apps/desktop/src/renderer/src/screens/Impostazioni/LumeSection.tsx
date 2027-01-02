@@ -3,6 +3,7 @@ import type { LumeSettings } from '../../../../main/ipc-contract';
 import { Button } from '../../components/Button/Button';
 import { errorMessage } from '../../services/api/client';
 import styles from './Impostazioni.module.css';
+import { SettingRow, SwitchRow } from './SettingRow';
 
 const KEY = ['lume'] as const;
 
@@ -44,40 +45,37 @@ export function LumeSection() {
           programmare, pubblicare o eliminare.
         </span>
       </div>
-      <div className={styles.checks}>
-        <label className={styles.check}>
-          <input
-            type="checkbox"
-            checked={view.enabled}
-            disabled={busy}
-            onChange={(event) => toggle.mutate(event.target.checked)}
-          />
-          <span>
-            <span className={styles.brandName}>Collega Lume</span>
-            <span className={styles.sectionHint}>
-              {view.active
-                ? `Attivo su ${view.address}, solo da questo computer e con la chiave`
-                : 'Funziona mentre Prisma è aperta o in background'}
-            </span>
-          </span>
-        </label>
-      </div>
+      <SwitchRow
+        title="Collega Lume"
+        hint={
+          view.active
+            ? `Attivo su ${view.address}, solo da questo computer e con la chiave`
+            : 'Funziona mentre Prisma è aperta o in background'
+        }
+        checked={view.enabled}
+        disabled={busy}
+        onChange={(enabled) => toggle.mutate(enabled)}
+      />
       {view.enabled && (
-        <div className={styles.buttons}>
-          <Button size={32} disabled={busy} onClick={() => copy.mutate()}>
-            Copia la chiave per Lume
+        <SettingRow
+          title="Chiave"
+          hint={
+            <span role="status">
+              {copy.isSuccess
+                ? 'Copiata: incollala in Lume, nel campo Intestazioni'
+                : renew.isSuccess
+                  ? 'Chiave cambiata: quella di prima non vale più'
+                  : 'Da incollare in Lume, nel campo Intestazioni'}
+            </span>
+          }
+        >
+          <Button variant="soft" size={32} disabled={busy} onClick={() => copy.mutate()}>
+            Copia
           </Button>
-          <Button variant="secondary" size={32} disabled={busy} onClick={() => renew.mutate()}>
+          <Button variant="soft" size={32} disabled={busy} onClick={() => renew.mutate()}>
             Cambia chiave
           </Button>
-          <span role="status" className={styles.sectionHint}>
-            {copy.isSuccess
-              ? 'Copiata: incollala in Lume, nel campo Intestazioni'
-              : renew.isSuccess
-                ? 'Chiave cambiata: quella di prima non vale più'
-                : ''}
-          </span>
-        </div>
+        </SettingRow>
       )}
       {error || view.error ? (
         <p role="alert" className={styles.error}>

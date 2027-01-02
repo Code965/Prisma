@@ -175,7 +175,7 @@ export function DashboardScreen() {
             <h2 id="h-acc" className={styles.panelTitle}>
               Account collegati
             </h2>
-            <Link to="/impostazioni" className={styles.link}>
+            <Link to="/impostazioni/account" className={styles.link}>
               Gestisci
             </Link>
           </div>

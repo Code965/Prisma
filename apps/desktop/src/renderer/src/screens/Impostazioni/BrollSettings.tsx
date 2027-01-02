@@ -24,7 +24,7 @@ export function BrollSettings() {
 
   return (
     <>
-      <div className={styles.accountRow}>
+      <div id="r-broll" className={styles.accountRow}>
         <div className={styles.accountText}>
           <span className={styles.accountName}>
             Cartella del B-roll{' '}
@@ -41,7 +41,7 @@ export function BrollSettings() {
           </span>
         </div>
         <Button
-          variant="secondary"
+          variant="soft"
           size={32}
           disabled={setDir.isPending}
           onClick={() => setDir.mutate('pick')}
@@ -99,7 +99,7 @@ export function BrollSettings() {
           </div>
         </div>
         <Button
-          variant="secondary"
+          variant="soft"
           size={32}
           onClick={() => void window.prisma?.openExternal(PIXABAY_KEY_PAGE)}
         >

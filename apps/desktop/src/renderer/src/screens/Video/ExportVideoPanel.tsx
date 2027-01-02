@@ -100,8 +100,8 @@ export function ExportVideoPanel({ project, dirty }: { project: VideoProject; di
       )}
       {missing.length > 0 && (
         <p className={styles.hint}>
-          Per esportare serve {missing.join(', ')} (<Link to="/impostazioni">Impostazioni</Link> ›
-          Strumenti video).
+          Per esportare serve {missing.join(', ')} (
+          <Link to="/impostazioni/video">Impostazioni</Link> › Strumenti video).
         </p>
       )}
       {start.error ? (

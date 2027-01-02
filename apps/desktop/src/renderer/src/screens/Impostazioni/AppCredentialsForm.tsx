@@ -58,7 +58,7 @@ export function AppCredentialsForm({ view, onDone }: AppCredentialsFormProps) {
       </ol>
       <div className={styles.buttons}>
         <Button
-          variant="secondary"
+          variant="soft"
           size={32}
           onClick={() => void window.prisma?.openExternal(guide.portalUrl)}
           disabled={!window.prisma}
@@ -73,7 +73,7 @@ export function AppCredentialsForm({ view, onDone }: AppCredentialsFormProps) {
           <div className={styles.copyRow}>
             <code className={`${styles.copyValue} mono`}>{view.redirectUri}</code>
             <Button
-              variant="secondary"
+              variant="soft"
               size={32}
               onClick={() =>
                 void navigator.clipboard
@@ -137,7 +137,7 @@ export function AppCredentialsForm({ view, onDone }: AppCredentialsFormProps) {
         </Button>
         {view.source === 'impostazioni' && (
           <Button
-            variant="secondary"
+            variant="soft"
             size={32}
             disabled={busy}
             onClick={() =>

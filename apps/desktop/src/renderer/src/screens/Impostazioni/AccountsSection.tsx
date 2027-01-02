@@ -40,8 +40,8 @@ export function AccountsSection({ readOnly = false }: { readOnly?: boolean }) {
 
   return (
     <>
-      <section aria-labelledby="h-acc" className={`${styles.section} ${styles.accounts}`}>
-        <h2 id="h-acc" className={styles.sectionTitle}>
+      <section aria-labelledby="h-account" className={styles.section}>
+        <h2 id="h-account" className={styles.sectionTitle}>
           Account collegati
         </h2>
         {rows.map((row) => (
@@ -67,7 +67,7 @@ export function AccountsSection({ readOnly = false }: { readOnly?: boolean }) {
               </div>
               {!readOnly && appKeyFor(row.platform) && apps.data && (
                 <Button
-                  variant="secondary"
+                  variant="soft"
                   size={32}
                   aria-expanded={openApp === appKeyFor(row.platform)}
                   onClick={() => toggleApp(appKeyFor(row.platform)!)}
@@ -77,7 +77,7 @@ export function AccountsSection({ readOnly = false }: { readOnly?: boolean }) {
               )}
               {!readOnly && row.action === 'configura' && (
                 <Button
-                  variant="secondary"
+                  variant="soft"
                   size={32}
                   disabled={!brand}
                   aria-expanded={blogOpen}
@@ -88,7 +88,7 @@ export function AccountsSection({ readOnly = false }: { readOnly?: boolean }) {
               )}
               {!readOnly && (row.action === 'collega' || row.action === 'ricollega') && (
                 <Button
-                  variant="secondary"
+                  variant="soft"
                   size={32}
                   disabled={
                     connect.isPending ||
@@ -148,7 +148,7 @@ export function AccountsSection({ readOnly = false }: { readOnly?: boolean }) {
         ) : null}
       </section>
       {!readOnly && apps.data && (
-        <section aria-labelledby="h-r2" className={`${styles.section} ${styles.accounts}`}>
+        <section aria-labelledby="h-r2" className={styles.section}>
           <div className={styles.sectionHead}>
             <h2 id="h-r2" className={styles.sectionTitle}>
               Archivio file
@@ -168,7 +168,7 @@ export function AccountsSection({ readOnly = false }: { readOnly?: boolean }) {
               </span>
             </div>
             <Button
-              variant="secondary"
+              variant="soft"
               size={32}
               aria-expanded={openApp === 'r2'}
               onClick={() => toggleApp('r2')}

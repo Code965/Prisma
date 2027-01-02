@@ -7,6 +7,7 @@ import { useNow } from '../../hooks/useNow';
 import { errorMessage } from '../../services/api/client';
 import { openExternal } from '../../services/external';
 import styles from './Impostazioni.module.css';
+import { SettingRow } from './SettingRow';
 
 const seen = new Intl.DateTimeFormat('it-IT', {
   timeZone: 'Europe/Rome',
@@ -46,10 +47,10 @@ export function MobileAccessSection() {
         </p>
       ) : (
         <>
-          <TailscaleNote status={status} />
-          <div className={styles.buttons}>
+          <SettingRow title="Accesso dal telefono" hint={<TailscaleNote status={status} />}>
             {status.address ? (
               <Button
+                size={32}
                 disabled={actions.pair.isPending}
                 onClick={() => {
                   setBefore(status.devices.length);
@@ -60,6 +61,7 @@ export function MobileAccessSection() {
               </Button>
             ) : (
               <Button
+                size={32}
                 disabled={status.tailscale !== 'pronto' || actions.setEnabled.isPending}
                 onClick={() => actions.setEnabled.mutate(true)}
               >
@@ -68,7 +70,8 @@ export function MobileAccessSection() {
             )}
             {status.enabled && (
               <Button
-                variant="secondary"
+                variant="soft"
+                size={32}
                 disabled={actions.setEnabled.isPending}
                 onClick={() => {
                   setBefore(null);
@@ -78,7 +81,7 @@ export function MobileAccessSection() {
                 Spegni l’accesso
               </Button>
             )}
-          </div>
+          </SettingRow>
           {showQr && (
             <div className={styles.qrRow}>
               <QrCode text={pairing.link} />
@@ -111,7 +114,7 @@ export function MobileAccessSection() {
                 </span>
               </div>
               <Button
-                variant="secondary"
+                variant="soft"
                 size={32}
                 disabled={actions.remove.isPending}
                 onClick={() => {
@@ -139,7 +142,7 @@ export function MobileAccessSection() {
 function TailscaleNote({ status }: { status: MobileStatus }) {
   if (status.tailscale === 'assente') {
     return (
-      <p className={styles.sectionHint}>
+      <>
         Serve Tailscale (gratuito per uso personale) sul PC e sul telefono.{' '}
         <button
           type="button"
@@ -148,30 +151,30 @@ function TailscaleNote({ status }: { status: MobileStatus }) {
         >
           Scarica Tailscale
         </button>
-      </p>
+      </>
     );
   }
   if (status.tailscale === 'spento') {
-    return <p className={styles.sectionHint}>Tailscale è spento: apri Tailscale e accedi.</p>;
+    return <>Tailscale è spento: apri Tailscale e accedi.</>;
   }
   if (status.consentUrl) {
     const url = status.consentUrl;
     return (
-      <p className={styles.sectionHint}>
+      <>
         Manca un passo: attiva l’https della tua rete Tailscale, poi premi di nuovo «Attiva
         l’accesso».{' '}
         <button type="button" className={styles.inlineLink} onClick={() => void openExternal(url)}>
           Apri la pagina di Tailscale
         </button>
-      </p>
+      </>
     );
   }
   return (
-    <p className={styles.sectionHint}>
+    <>
       {status.address
         ? `Attivo su ${status.address}, solo per i dispositivi della tua rete Tailscale`
         : 'Prisma resta chiusa verso internet: la vedono solo i tuoi dispositivi Tailscale. Il certificato https rende pubblico il nome del PC in un registro dei certificati.'}
-    </p>
+    </>
   );
 }
 
